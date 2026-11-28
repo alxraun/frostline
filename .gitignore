@@ -1,7 +1,8 @@
 /target/
 /packages/*/bin/
+/packages/*/target/
 /packages/workflows/node_modules/
-/integrations/codex/native/target/
-/integrations/deepseek-harness/lib/
-/packages/read-classifier/target/
+/integrations/*/native/target/
+/integrations/*/lib/
 /dist/
+.cache/

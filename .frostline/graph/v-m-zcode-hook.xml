@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- parents: @.frostline/graph/m-zcode-hook.xml -->
+<V-M-ZCODE-HOOK>
+  <Command>deno test --allow-all tests/integrations/zcode/m-zcode-hook.test.ts</Command>
+
+  <TestFiles>
+    <File>tests/integrations/zcode/m-zcode-hook.test.ts</File>
+  </TestFiles>
+
+  <Scenarios>
+    <SCN-001 target="M-ZCODE-HOOK.REQ-001">exact native `Read` `file_path` and shared-classifier `Bash` reads become Core observations; relative `file_path` is skipped without guessing.</SCN-001>
+    <SCN-002 target="M-ZCODE-HOOK.REQ-002">delivery notices are prefixed onto the injected `additionalContext`.</SCN-002>
+    <SCN-003 target="M-ZCODE-HOOK.REQ-003">SessionStart sources map to Core resets and preserve; SessionStart stays lifecycle-only.</SCN-003>
+    <SCN-004 target="M-ZCODE-HOOK.REQ-004">unsupported tools and events fail closed with a diagnostic and preserve no stdout output.</SCN-004>
+  </Scenarios>
+</V-M-ZCODE-HOOK>

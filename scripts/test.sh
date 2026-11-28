@@ -24,16 +24,21 @@ cargo test --manifest-path "$root/packages/read-classifier/Cargo.toml" --locked 
 deno test --allow-all "$root/tests"
 bash "$root/scripts/package.sh" codex "$work/codex"
 bash "$root/scripts/package.sh" dsh "$work/dsh"
+bash "$root/scripts/package.sh" zcode "$work/zcode"
 bash "$root/scripts/verify.sh" codex "$work/codex"
 bash "$root/scripts/verify.sh" dsh "$work/dsh"
+bash "$root/scripts/verify.sh" zcode "$work/zcode"
 first_codex="$work/codex/manifest.sha256"
 first_dsh="$work/dsh/manifest.sha256"
+first_zcode="$work/zcode/manifest.sha256"
 rm -rf "$core_bin" "$adapter_lib"
 bash "$root/scripts/build.sh" all
 bash "$root/scripts/package.sh" codex "$work/codex-again"
 bash "$root/scripts/package.sh" dsh "$work/dsh-again"
+bash "$root/scripts/package.sh" zcode "$work/zcode-again"
 cmp "$first_codex" "$work/codex-again/manifest.sha256"
 cmp "$first_dsh" "$work/dsh-again/manifest.sha256"
+cmp "$first_zcode" "$work/zcode-again/manifest.sha256"
 cleanup
 trap - EXIT
 after=$(git -C "$root" status --porcelain --untracked-files=all)

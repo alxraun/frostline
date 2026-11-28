@@ -1,0 +1,16 @@
+# parents: @.frostline/graph/m-zcode-hook.xml
+
+[package]
+name = "frostline-zcode"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Thin ZCode adapter for Frostline"
+
+[workspace]
+
+[dependencies]
+read-classifier = { path = "../../../packages/read-classifier", package = "frostline-read-classifier" }
+libc = "0.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"

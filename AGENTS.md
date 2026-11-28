@@ -33,6 +33,7 @@ packages/skills/           exported Agent Skill: frostline-graph
 .agents/skills/            project-local skills: frostline-verification, frostline-logging
 integrations/codex/        thin Codex adapter (hooks + Rust native)
 integrations/deepseek-harness/  thin DSH adapter (TS)
+integrations/zcode/        thin ZCode adapter (hooks + Rust native)
 tests/                     architecture · core · e2e · integrations · release
 scripts/                   build · check · test · package · verify · release · install-dev
 .frostline/graph/          FLI's own graph (XML contract nodes)

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- parents: @.frostline/graph/s-integration.xml -->
+<SS-ZCODE>
+  <Purpose>
+    Expose FLI Core and the canonical skill inside ZCode through its Claude-compatible plugin hooks, lifecycle, and context surfaces.
+  </Purpose>
+
+  <Scope>
+    <SCP-IN-001>Physical owner: `integrations/zcode`; synchronous successful `Read` and `Bash` `PostToolUse` triggers.</SCP-IN-001>
+    <SCP-IN-002>Context delivery via hook `hookSpecificOutput.additionalContext`; lifecycle via SessionStart source mapping.</SCP-IN-002>
+    <SCP-IN-003>Skill delivery: plugin `skills/` catalog from canonical `packages/skills`.</SCP-IN-003>
+    <SCP-OUT-001>FLI declaration parsing, selector Resolution, graph-boundary inference, ontology semantics.</SCP-OUT-001>
+    <SCP-OUT-002>ZCode runtime installation or live execution verification (no installed runtime in the development environment).</SCP-OUT-002>
+  </Scope>
+
+  <Principles>
+    <PRIN-001>The adapter remains thin regardless of implementation language; shell read classification is consumed from the shared `packages/read-classifier`.</PRIN-001>
+    <PRIN-002>Native ZCode `Read` wire facts are exact observations; ambiguous input is skipped, never guessed.</PRIN-002>
+    <PRIN-003>Canonical skill remains harness-independent; ZCode receives package-time exact copies.</PRIN-003>
+  </Principles>
+
+  <Requirements>
+    <REQ-001>Only the ZCode `Read` `tool_input` `file_path` (absolute per the upstream contract) and classifier-confirmed `Bash` reads become Core file observations; `Grep`, `Glob`, and all other tools are never FLI events; reads inside the plugin's own installation subtree are internal.</REQ-001>
+    <REQ-002>Pinned wire contract: ZCode Claude-compatible hook stdin (`session_id`, `cwd`, `hook_event_name`, `tool_name`, `tool_input`), `Read` input exactly `{"file_path": ...}` (absolute, else skipped), `Bash` input exactly `{"command": "..."}`; a relative classifier read resolves against the hook `cwd` and is skipped when it is absent.</REQ-002>
+    <REQ-003>DeliveryScope == `session_id + __main__`; `SessionStart` source `startup|clear` resets the session, `compact` resets the retained context, `resume|fork` preserves; ZCode has no `PostCompact` event.</REQ-003>
+    <REQ-004>SessionStart performs reset/preserve plus a concise FLI-active status only; no FLI semantic `additionalContext`; FLI guidance routes through the native plugin skill catalog.</REQ-004>
+    <REQ-005>Context rides `hookSpecificOutput.additionalContext`; because ZCode exposes no per-hook user notice surface, delivery notices and diagnostics are prefixed onto the injected context, an explicit documented limitation.</REQ-005>
+    <REQ-006>Operational failure exits non-zero without `2`, preserving the original tool result and keeping the failure observable in hook diagnostics; Core exceeding the adapter's bounded budget is terminated before the hook deadline.</REQ-006>
+    <REQ-007>Workspace `.zcode/config.json` hooks require ZCode Trust admission and are never used; distribution is a self-contained plugin bundle, and development installation waits for an available ZCode runtime.</REQ-007>
+  </Requirements>
+
+  <Codemap>
+<![CDATA[
+* `integrations/zcode/native` -> `bin/frostline-zcode` + `bin/fli` + `hooks/hooks.json` + `.zcode-plugin/plugin.json` + `skills/`
+* `main` -> `run` -> `HookOutput`
+* `dispatch` -> `session_start` | `post_tool_use`
+* `post_tool_use` -> `native_read_paths` | `classified_read_paths` -> `read_classifier::classify_reads` + `resolve_read` -> `run_core` -> `fli ancestors`
+* `is_inside_own_installation` == `true` => skip
+* `resolve_diagnostics_mode` -> `FLI_DIAGNOSTICS` -> `DiagnosticsMode` == `default` | `strict`
+* `delivery_message` + `diagnostics_message` + `format_warnings` -> `HookSpecificOutput.additional_context`
+* `session_start` -> source == `startup|clear` => `reset_session` ; source == `compact` => `reset_context` ; `resume|fork` => preserve
+* `hooks.json` -> `PostToolUse` matcher Read | Bash + `SessionStart` -> `ZCODE_PLUGIN_ROOT/bin/frostline-zcode`
+* `packages/skills/frostline-graph` -> `skills/`
+]]>
+</Codemap>
+</SS-ZCODE>

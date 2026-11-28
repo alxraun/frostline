@@ -24,7 +24,7 @@
   </Requirements>
   <Codemap>
 <![CDATA[
-* `scripts/build.sh` -> `packages/core` -> `fli` + `packages/read-classifier` -> `fli-classify-reads` + `integrations/codex/native` -> `frostline-codex`
+* `scripts/build.sh` -> `packages/core` -> `fli` + `packages/read-classifier` -> `fli-classify-reads` + `integrations/codex/native` -> `frostline-codex` + `integrations/zcode/native` -> `frostline-zcode`
 * `scripts/licenses.ts` -> `cargo metadata` -> `licenses/NOTICE.md` + `licenses/<SPDX>.txt`
 * `scripts/package.sh` -> codex bundle + dsh bundle + `manifest.sha256`
 * `scripts/verify.sh` -> `manifest.sha256` + `licenses/NOTICE.md` + lockfile crates coverage

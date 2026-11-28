@@ -2,10 +2,10 @@
 # parents: @.frostline/graph/ss-distribution.xml, @.frostline/graph/ss-validation.xml
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-if (($# != 2)); then echo "Usage: scripts/verify.sh {codex|dsh} PACKAGE_DIRECTORY" >&2; exit 2; fi
+if (($# != 2)); then echo "Usage: scripts/verify.sh {codex|dsh|zcode} PACKAGE_DIRECTORY" >&2; exit 2; fi
 target=$1
 package=$2
-case "$target" in codex|dsh) ;; *) echo "Unknown target: $target" >&2; exit 2 ;; esac
+case "$target" in codex|dsh|zcode) ;; *) echo "Unknown target: $target" >&2; exit 2 ;; esac
 [[ -x $package/bin/fli && -f $package/manifest.sha256 ]] || { echo "Incomplete package: Core or manifest missing" >&2; exit 1; }
 [[ -f "$package/skills/frostline-graph/SKILL.md" ]] || { echo "Missing skill: frostline-graph" >&2; exit 1; }
 [[ -f "$package/licenses/NOTICE.md" ]] || { echo "Missing third-party license notices: licenses/NOTICE.md" >&2; exit 1; }
@@ -26,6 +26,11 @@ case "$target" in
   codex)
     [[ -x $package/bin/frostline-codex && -f $package/hooks/hooks.json && -f $package/.codex-plugin/plugin.json ]] ||
       { echo "Incomplete Codex plugin" >&2; exit 1; }
+    ;;
+  zcode)
+    [[ -x $package/bin/frostline-zcode && -f $package/hooks/hooks.json && -f $package/.zcode-plugin/plugin.json ]] ||
+      { echo "Incomplete ZCode plugin" >&2; exit 1; }
+    deno eval 'const h=JSON.parse(await Deno.readTextFile(Deno.args[0]));const e=h.hooks;const ts=e.PostToolUse.flatMap(m=>m.hooks);if(!e.SessionStart||!ts.length||!ts.every(t=>t.type==="command"&&t.command.startsWith("${ZCODE_PLUGIN_ROOT}/bin/frostline-zcode"))) throw Error("Unverified ZCode hook declarations");' "$package/hooks/hooks.json"
     ;;
   dsh)
     [[ -x $package/bin/fli-classify-reads && -f $package/lib/index.js &&

@@ -47,6 +47,7 @@
 * `packages/core/src/runtime` -> `syntax` + `selector` + `discovery` + `graph` + `paths` + `context` + `delivery` + `engine` + `state`
 * `validateKnowledge` -> `KnowledgeValidation` : `packages/core/src/knowledge/schema.ts`
 * `post_tool_use` -> `classify_reads` -> `run_core` -> `HookOutput.system_message` : `integrations/codex/native`
+* `dispatch` -> `native_read_paths` | `classify_reads` -> `run_core` -> `hookSpecificOutput.additionalContext` : `integrations/zcode/native`
 * `applyWithRunner` -> `DshContext.on("tools/post-execute")` -> `CoreRunner.ancestors` -> `outputNotices` : `integrations/deepseek-harness`
 * `scripts/build.sh` -> `fli` + `fli-classify-reads` + `frostline-codex` ; `scripts/package.sh` -> `manifest.sha256` -> `scripts/verify.sh`
 * `packages/skills/frostline-graph/SKILL.md` : skillCatalog

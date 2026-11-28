@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- parents: @.frostline/graph/ss-zcode.xml -->
+<M-ZCODE-HOOK>
+  <Purpose>
+    Implement the ZCode adapter dispatch: native read extraction, read classification transport, notices, and lifecycle resets.
+  </Purpose>
+
+  <Scope>
+    <SCP-IN-001>Hook events: SessionStart, PostToolUse (Read, Bash).</SCP-IN-001>
+    <SCP-OUT-001>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</SCP-OUT-001>
+  </Scope>
+
+  <Requirements>
+    <REQ-001>`post_tool_use` extracts the exact native `Read` `file_path` only when absolute (`native_read_paths`) and maps `Bash` commands through the shared classifier (`classified_read_paths` -> `read_classifier::classify_reads` -> `resolve_read`); unsupported tools fail closed with a diagnostic.</REQ-001>
+    <REQ-002>`post_tool_use` resolves the diagnostics mode and prefixes delivery and diagnostic notices onto the injected `additionalContext`.</REQ-002>
+    <REQ-003>`session_start` maps the SessionStart source to `reset_session` | `reset_context` | preserve and emits a lifecycle-only status; `context_id` == `__main__`.</REQ-003>
+    <REQ-004>Operational failures write a stderr diagnostic and exit 1; `run_core` terminates a timed-out Core process group before the hook deadline.</REQ-004>
+  </Requirements>
+
+  <Contract>
+    <Inputs>
+      <IN-001>ZCode hook stdin JSON: `session_id`, `cwd`, `hook_event_name`, `source`, `tool_name`, `tool_input`.</IN-001>
+    </Inputs>
+    <Outputs>
+      <OUT-001>`HookOutput` JSON on stdout: `hookSpecificOutput.additionalContext`.</OUT-001>
+    </Outputs>
+    <SideEffects>
+      <EFF-001>Updates bundled Core delivery state for the session context.</EFF-001>
+    </SideEffects>
+  </Contract>
+
+  <Codemap>
+<![CDATA[
+* `main` -> `stdin.read_to_string` -> `serde_json::from_str::<HookInput>` -> `dispatch` -> `stdout` | `stderr` + `exit(1)`
+* `dispatch` -> `session_start` | `post_tool_use`
+* `post_tool_use` -> `native_read_paths` | `classified_read_paths` -> `resolve_read` -> `is_inside_own_installation` == `true` => skip
+* `post_tool_use` -> `run_core` -> `core_binary` + `core_timeout` + `terminate_process` -> `parse_core_output` -> `delivery_message` + `delivery_names` + `structured_document_names`
+* `post_tool_use` -> `resolve_diagnostics_mode` -> `diagnostics_message` + `format_warnings` -> `output("PostToolUse")`
+* `session_start` -> `reset_session` | `reset_context` -> `output("SessionStart")`
+* `context_id` == `__main__`
+]]>
+</Codemap>
+</M-ZCODE-HOOK>

@@ -28,7 +28,7 @@
 
   <Codemap>
 <![CDATA[
-* `packages/core` + `packages/read-classifier` + `packages/skills` + `integrations/codex` + `integrations/deepseek-harness` + `tests/` + `scripts/` + `.frostline/`
+* `packages/core` + `packages/read-classifier` + `packages/skills` + `integrations/codex` + `integrations/deepseek-harness` + `integrations/zcode` + `tests/` + `scripts/` + `.frostline/`
 * `scripts/test.sh` -> `cargo test` + `deno test`
 * `scripts/check.sh` -> `deno fmt` + `deno lint` + `deno check` + `cargo fmt` + `cargo clippy`
 * `scripts/build.sh` -> `fli` + `fli-classify-reads` + `frostline-codex`
