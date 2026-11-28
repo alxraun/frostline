@@ -969,7 +969,7 @@ ${payload}
     assertEquals(manifest.dsh?.bundle?.patch, "./cordis.patch.yml");
     assertEquals(
       manifest.frostline?.deepSeekHarness?.testedVersion,
-      "0.2.0-rc.2",
+      "0.2.2-rc.5",
     );
 
     const patch = fs.readFileSync(

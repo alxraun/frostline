@@ -5,7 +5,7 @@
 Frostline adapter for DeepSeek Harness: a thin plugin that observes file reads,
 asks the bundled Core for ancestor context, and injects it into the session.
 
-Tested against dsh `0.2.0-rc.2` — only explicitly tested revisions are
+Tested against dsh `0.2.2-rc.5` — only explicitly tested revisions are
 declared supported.
 
 ## Observation

@@ -23,7 +23,7 @@ import type {
 
 export const name = "frostline";
 export const inject = ["tools", "skills", "sessions", "agents"];
-export const testedDeepSeekHarnessVersion = "0.2.0-rc.2";
+export const testedDeepSeekHarnessVersion = "0.2.2-rc.5";
 
 const CONTEXT_ID = "__main__";
 // Only the canonical exported skill ships in the bundle; project-local skills
