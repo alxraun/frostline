@@ -4,6 +4,8 @@
 
 Frostline is a project knowledge graph inspired by [GRACE Marketplace](https://github.com/osovv/grace-marketplace), implementing an architectural knowledge graph with automatic context delivery to AI agents.
 
+https://github.com/user-attachments/assets/dbdbdf58-bb97-4768-950f-518c3a072bba
+
 When reading a file, an agent receives the contracts of its architectural ancestors before the file's own content. This allows the autoregressive model to interpret the code with prior knowledge of its purpose, requirements, and architectural context.
 
 In its current implementation, Frostline focuses exclusively on architectural knowledge management, without mechanisms for managing agents, tasks, or development workflows.
