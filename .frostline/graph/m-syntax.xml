@@ -2,40 +2,23 @@
 <!-- parents: @.frostline/graph/ss-runtime.xml -->
 <m-syntax>
   <purpose>
-    Parse child-owned `parents` declarations from the file-leading comment area of any text file.
+    Parse child-owned `parents` declarations from the file-leading comment area of any text file. Parsing has no side effects.
   </purpose>
 
-  <scope>
-    <include>
-      <leading-area>Leading declaration area of declaration-capable files across supported comment syntaxes.</leading-area>
-      <recognized-preludes>Recognized preludes: UTF-8 BOM, shebang, XML prolog, frontmatter, DOCTYPE, INI headers.</recognized-preludes>
-    </include>
-    <exclude>
-      <late-declarations>Declaration-like text after the leading comment area ends.</late-declarations>
-      <graph-resolution>Selector resolution and graph semantics.</graph-resolution>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <leading-area>Leading declaration area of declaration-capable files across supported comment syntaxes.</leading-area>
+    <recognized-preludes>Recognized preludes: UTF-8 BOM, shebang, XML prolog, frontmatter, DOCTYPE, INI headers.</recognized-preludes>
+    <late-declarations>Syntax parsing excludes declaration-like text after the leading comment area ends.</late-declarations>
+    <graph-resolution>Syntax parsing excludes selector resolution and graph semantics.</graph-resolution>
     <parents-keyword>`parents` is the only supported semantic-edge declaration; legacy `children:` produces an explicit syntax diagnostic and no edge.</parents-keyword>
     <parse-order>Parse order: skip recognized preludes, then leading comment/header area only; later declaration-like text is ignored.</parse-order>
     <comment-syntax>Comment syntax comes from the file extension when recognized, otherwise from the actual leading comment marker (`&lt;!--`, `//`, `#`, `--`).</comment-syntax>
     <binary-files>A binary file (NUL byte in the leading area) never participates.</binary-files>
     <missing-declaration>No declaration is a valid no-op; a declaration holder participates even when used only as a graph-discovery seed.</missing-declaration>
     <duplicate-edges>Duplicate canonical edges are idempotent; selector order is retained where topology does not constrain order.</duplicate-edges>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <leading-bytes>Leading area bytes of a candidate file.</leading-bytes>
-    </inputs>
-    <outputs>
-      <parsed-file>`ParsedFile` with declarations and diagnostics.</parsed-file>
-    </outputs>
-    <side-effects>
-      <none />
-    </side-effects>
-  </contract>
+    <leading-bytes>Takes leading area bytes of a candidate file as input.</leading-bytes>
+    <parsed-file>Produces `ParsedFile` with declarations and diagnostics.</parsed-file>
+  </statements>
 
   <codemap>
 <![CDATA[

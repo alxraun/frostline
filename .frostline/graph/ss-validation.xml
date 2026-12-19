@@ -5,40 +5,30 @@
     Give humans and coding agents high-signal executable evidence for FLI invariants and user paths, and define the release-confidence process.
   </purpose>
 
-  <scope>
-    <include>
-      <architecture-tests>Architecture tests enforcing thin integrations and dependency direction.</architecture-tests>
-      <behavior-tests>Core scenario/contract/generative tests; integration tests and cross-harness parity; end-to-end packaged-product tests; release/offline/reproducibility/cleanliness tests.</behavior-tests>
-      <semantic-evaluations>Semantic evals: schema conformance, codemap fidelity, ownership/duplication, uncertainty behavior.</semantic-evaluations>
-      <local-fixtures>Owner-local fixtures; performance/cost/concurrency measurement.</local-fixtures>
-    </include>
-    <exclude>
-      <weakened-semantics>Weakening or redefining FLI semantics to pass evals.</weakened-semantics>
-      <coverage-metrics>Unit-test coverage metrics and raw test count as confidence metrics.</coverage-metrics>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <architecture-tests>Architecture tests enforcing thin integrations and dependency direction.</architecture-tests>
+    <behavior-tests>Core scenario/contract/generative tests; integration tests and cross-harness parity; end-to-end packaged-product tests; release/offline/reproducibility/cleanliness tests.</behavior-tests>
+    <semantic-evaluations>Semantic evals: schema conformance to flat statements and tier fields, codemap fidelity, ownership/duplication, uncertainty behavior.</semantic-evaluations>
+    <local-fixtures>Owner-local fixtures; performance/cost/concurrency measurement.</local-fixtures>
+    <weakened-semantics>Validation excludes weakening or redefining FLI semantics to pass evals.</weakened-semantics>
+    <coverage-metrics>Validation confidence excludes unit-test coverage metrics and raw test count.</coverage-metrics>
     <graph-authority>The knowledge graph is the semantic authority for test obligations; the verification plane states them explicitly.</graph-authority>
     <generative-coverage>Generative/property/model-based coverage over manual enumeration of equivalent cases where a stable property exists.</generative-coverage>
     <regression-tests>Every discovered defect becomes a regression obligation before or with repair when practical.</regression-tests>
     <semantic-quality>Semantic quality is not deterministic correctness; clean project stays unchanged; ambiguous evidence fails closed.</semantic-quality>
-  </principles>
-
-  <requirements>
     <architecture-boundaries>Architecture tests enforce Core !-> Integrations and that integrations use supported Core surfaces without duplicating declaration parsing, selector Resolution, or root inference.</architecture-boundaries>
     <skill-distribution>The canonical Agent Skill has one harness-independent owner and no integration-local semantic forks; the default package exposes Core plus the canonical skill.</skill-distribution>
     <ancestor-coverage>Core ancestor tests cover: no-declaration file -> empty context; literal nearest-upward resolution; recursive/transitive parents; multiple parents; cycles; invalid/missing targets; symlinks; filesystem-root termination; no downward/full scan; no glob acceptance.</ancestor-coverage>
     <graph-coverage>Core graph tests cover: anchor without declaration does not participate; boundary priority explicit root -> nearest `.frostline` -> nearest `.git` -> top-level child of `HOME`; HOME itself never full-scanned; unsafe/no inferred boundary -> diagnostic; one bounded full scan; external parent ancestry included without scanning external subtrees; additions/deletions/cache rebuild; ignored/untracked participation independence.</graph-coverage>
     <selector-coverage>Selector tests prove every glob/wildcard/brace/class/escape form is rejected and literal selectors remain deterministic.</selector-coverage>
     <cache-coverage>Cache/state tests prove derived-state removal or corruption changes performance/reinjection only, never semantic truth; delivery tests prove one scope may traverse unrelated filesystem scopes without path collision.</cache-coverage>
-    <schema-coverage>Knowledge schema tests cover tier matrix conformance, statement naming and uniqueness, FQID target resolution, and codemap CDATA constraints.</schema-coverage>
+    <schema-coverage>Knowledge schema tests cover flat architectural statements, verification fields, unique statement names, FQID target resolution and codemap CDATA constraints.</schema-coverage>
     <test-isolation>Tests must not mutate user configuration/environment outside a controlled sandbox; test output/log/temp state is cleaned.</test-isolation>
     <packaged-workflow>E2E: built package -> realistic temporary scope -> observable FLI user path; bundled assets resolve without development-only overrides.</packaged-workflow>
     <release-gates>Release: self-contained/offline, deterministic complete manifest, no undeclared runtime dependency, clean filesystem behavior; release gates include canonical skill projection/registration and no Session Start semantic prompt.</release-gates>
     <release-platform>Current release target: Codex, Linux x86_64; local/manual release checks are acceptable; a CI provider is not an architectural requirement.</release-platform>
     <repository-graph>Repository dogfooding: every `.frostline/graph/*.xml` node passes `validateKnowledge`; the docs graph is a DAG with tier order M -> SS -> S -> P; role mapping holds (packages/** -> M, tests/** -> V, integrations/** -> M|SS); every scenario `target` FQID resolves to an existing statement; every &lt;file&gt; in &lt;test-files&gt; exists.</repository-graph>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

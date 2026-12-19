@@ -5,19 +5,12 @@
     Traverse ancestors directly from concrete files and perform one bounded full-graph scan from a fixed region.
   </purpose>
 
-  <scope>
-    <include>
-      <ancestor-traversal>Ancestor-only traversal: anchor -> declaration -> resolved literal parents -> repeat.</ancestor-traversal>
-      <bounded-scan>Full downward scan of the directory tree rooted at `graphBoundary(anchor)`.</bounded-scan>
-      <declaration-cache>Disposable declaration cache as acceleration for repeated full scans.</declaration-cache>
-    </include>
-    <exclude>
-      <external-scans>Full scan of directories around external ancestors.</external-scans>
-      <authoritative-manifest>Authoritative manifest, registry, watcher, daemon, persistent index.</authoritative-manifest>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <ancestor-traversal>Ancestor-only traversal: anchor -> declaration -> resolved literal parents -> repeat.</ancestor-traversal>
+    <bounded-scan>Full downward scan of the directory tree rooted at `graphBoundary(anchor)`.</bounded-scan>
+    <declaration-cache>Disposable declaration cache as acceleration for repeated full scans.</declaration-cache>
+    <external-scans>Discovery excludes full scans of directories around external ancestors.</external-scans>
+    <authoritative-manifest>Discovery excludes any authoritative manifest, registry, watcher, daemon, or persistent index.</authoritative-manifest>
     <scan-boundary>`ancestors` never calls `ProjectIndex.scan`; `graph` scans exactly one inferred/explicit boundary tree fixed before the scan begins.</scan-boundary>
     <external-ancestry>External ancestors (resolved parents outside the region) are inspected directly and recursively for their own `parents`; their surrounding directories are never full-scanned.</external-ancestry>
     <scan-exclusions>The full scan skips `.git`, generated dependency/build/cache directories, and FLI derived cache paths.</scan-exclusions>
@@ -26,21 +19,12 @@
     <filesystem-errors>Traversal, metadata, or read failure produces an explicit diagnostic; failure cannot prove absence.</filesystem-errors>
     <cache-failure>Cache load/corruption/persist/lock failure cannot change graph truth; Core derived-state concurrency failure fails open.</cache-failure>
     <canonical-order>Filesystem traversal is canonical; no ripgrep dependency is part of Core correctness.</canonical-order>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <ancestor-anchor>Ancestor anchor: existing regular file path.</ancestor-anchor>
-      <graph-anchor>Graph anchor: existing file or directory path.</graph-anchor>
-    </inputs>
-    <outputs>
-      <parent-edges>`AncestryGraph` edges from direct reads.</parent-edges>
-      <scan-seeds>Scan seeds for `ProjectIndex.participationGraph`.</scan-seeds>
-    </outputs>
-    <side-effects>
-      <cache-storage>Reads and persists disposable `ProjectCache` under `defaultCacheDirectory`.</cache-storage>
-    </side-effects>
-  </contract>
+    <ancestor-anchor>Takes an existing regular file path as the ancestor anchor input.</ancestor-anchor>
+    <graph-anchor>Takes an existing file or directory path as the graph anchor input.</graph-anchor>
+    <parent-edges>Produces `AncestryGraph` edges from direct reads.</parent-edges>
+    <scan-seeds>Produces scan seeds for `ProjectIndex.participationGraph`.</scan-seeds>
+    <cache-storage>Reads and persists disposable `ProjectCache` under `defaultCacheDirectory`.</cache-storage>
+  </statements>
 
   <codemap>
 <![CDATA[

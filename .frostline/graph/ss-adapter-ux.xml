@@ -5,23 +5,13 @@
     Shared user-visible status and diagnostic policy for FLI context delivery across harnesses.
   </purpose>
 
-  <scope>
-    <include>
-      <event-semantics>Common event meaning, message content, path identity, default/strict diagnostic policy.</event-semantics>
-      <presentation>Harness-specific presentation through native user-visible surfaces.</presentation>
-    </include>
-    <exclude>
-      <graph-semantics>Core graph semantics and read classification.</graph-semantics>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <event-semantics>Common event meaning, message content, path identity, default/strict diagnostic policy.</event-semantics>
+    <presentation>Harness-specific presentation through native user-visible surfaces.</presentation>
+    <graph-semantics>This shared UX policy excludes Core graph semantics and read classification.</graph-semantics>
     <document-notices>Notices describe documents newly delivered to the current context; one read event yields at most one delivery notice.</document-notices>
     <core-ownership>Core owns declaration parsing, resolution, and diagnostic facts; integrations own presentation only.</core-ownership>
     <consistent-messages>The same event and mode produce equivalent messages in every supported integration.</consistent-messages>
-  </principles>
-
-  <requirements>
     <delivery-modes>Both modes show delivery notices and operational failures while preserving the original read result.</delivery-modes>
     <mode-selection>Mode selection: `FLI_DIAGNOSTICS` from the host process environment; unset or `default` selects default; `strict` selects strict; an unsupported value produces one visible configuration notice per session and uses default while delivery continues; values are case-sensitive; a mode change takes effect at harness startup.</mode-selection>
     <empty-result>A read with an empty result or only previously delivered ancestors produces no per-read notice.</empty-result>
@@ -30,7 +20,7 @@
     <inline-limit>Show up to three names inline; beyond that include the total and the number omitted; a full untruncated list remains inspectable through an explicit status/diagnostic surface when one exists.</inline-limit>
     <diagnostic-details>Diagnostic notices identify the observed file and the selector when available; message content is canonical (e.g. `FLI: context added — docs/a.md`, `FLI: context unavailable — ...`), rendered in each harness's native notice surface.</diagnostic-details>
     <independent-delivery>Model delivery and notice visibility are verified in each real harness.</independent-delivery>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

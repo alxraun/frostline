@@ -5,33 +5,17 @@
     Implement the Codex adapter dispatch: read classification transport, notices, and lifecycle resets.
   </purpose>
 
-  <scope>
-    <include>
-      <hook-events>Hook events: session_start, post_tool_use, post_compact.</hook-events>
-    </include>
-    <exclude>
-      <core-semantics>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</core-semantics>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <hook-events>Hook events: session_start, post_tool_use, post_compact.</hook-events>
+    <core-semantics>The hook excludes graph, knowledge schema, Resolution, root detection, cache, and ontology implementation.</core-semantics>
     <shell-observations>`post_tool_use` maps shared-classifier read paths (`read_classifier::classify_reads`) to the bundled Core ancestor-context transport; relative reads resolve against the hook input `cwd` (`resolve_read`).</shell-observations>
     <delivery-notices>`post_tool_use` resolves the diagnostics mode and emits delivery and diagnostics messages through `systemMessage`.</delivery-notices>
     <session-reset>`session_start` resolves the diagnostics mode and resets session state; `context_id` == `session_id + agent_id`; `post_compact` resets context.</session-reset>
     <diagnostics-mode>The hook receives `FLI_DIAGNOSTICS` from the Codex process environment.</diagnostics-mode>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <hook-input>`HookInput` JSON on stdin: event name, session identity, tool input.</hook-input>
-    </inputs>
-    <outputs>
-      <hook-output>`HookOutput`: additionalContext, systemMessage, exit status.</hook-output>
-    </outputs>
-    <side-effects>
-      <delivery-state>Updates bundled Core delivery state for the session context.</delivery-state>
-    </side-effects>
-  </contract>
+    <hook-input>Receives `HookInput` JSON on stdin containing event name, session identity, and tool input.</hook-input>
+    <hook-output>Produces `HookOutput` with additionalContext, systemMessage, and exit status.</hook-output>
+    <delivery-state>Updates bundled Core delivery state for the session context.</delivery-state>
+  </statements>
 
   <codemap>
 <![CDATA[

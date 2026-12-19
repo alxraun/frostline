@@ -27,16 +27,11 @@ const projectNode = [
   "<!-- parents: @.frostline/none.xml -->",
   "<p-demo>",
   "  <purpose>Demo project.</purpose>",
-  "  <scope>",
-  "    <include><lookup>In.</lookup></include>",
-  "    <exclude><search>Out.</search></exclude>",
-  "  </scope>",
-  "  <principles>",
-  "    <determinism>One.</determinism>",
-  "  </principles>",
-  "  <technology>",
-  "    <typescript>TypeScript.</typescript>",
-  "  </technology>",
+  "  <statements>",
+  "    <lookup>Resolve paths deterministically.</lookup>",
+  "    <search>Repository-wide search is outside the project.</search>",
+  "    <typescript>Use TypeScript.</typescript>",
+  "  </statements>",
   "  <codemap>",
   "<![CDATA[",
   "* `a` -> `b`",
@@ -49,24 +44,12 @@ const moduleNode = [
   "<!-- parents: @.frostline/ss-demo.xml -->",
   "<m-demo>",
   "  <purpose>Demo module.</purpose>",
-  "  <scope>",
-  "    <include><lookup>In.</lookup></include>",
-  "  </scope>",
-  "  <requirements>",
+  "  <statements>",
   "    <literal-lookup>Resolve literal paths.</literal-lookup>",
   "    <nearest-match>Choose the nearest match.</nearest-match>",
-  "  </requirements>",
-  "  <contract>",
-  "    <inputs>",
-  "      <source-path>Input.</source-path>",
-  "    </inputs>",
-  "    <outputs>",
-  "      <result>Output.</result>",
-  "    </outputs>",
-  "    <side-effects>",
-  "      <none />",
-  "    </side-effects>",
-  "  </contract>",
+  "    <source-path>Accept a source path.</source-path>",
+  "    <result>Return the resolved path.</result>",
+  "  </statements>",
   "  <codemap>",
   "<![CDATA[",
   "* `x` -> `y`",
@@ -88,29 +71,10 @@ const verificationNode = [
   "</v-m-demo>",
 ].join("\n");
 
-Deno.test("tier field matrix is the canonical knowledge contract", () => {
-  assertEquals(tierFields.project, [
-    "purpose",
-    "scope",
-    "principles",
-    "technology",
-    "codemap",
-  ]);
-  assertEquals(tierFields.system, tierFields.subsystem);
-  assertEquals(tierFields.system, [
-    "purpose",
-    "scope",
-    "principles",
-    "requirements",
-    "codemap",
-  ]);
-  assertEquals(tierFields.module, [
-    "purpose",
-    "scope",
-    "requirements",
-    "contract",
-    "codemap",
-  ]);
+Deno.test("architectural tiers share one flat schema", () => {
+  for (const tier of ["project", "system", "subsystem", "module"] as const) {
+    assertEquals(tierFields[tier], ["purpose", "statements", "codemap"]);
+  }
   assertEquals(tierFields.verification, [
     "command",
     "test-files",
@@ -141,34 +105,59 @@ Deno.test("names are unique across the node and independent of order", () => {
     true,
   );
   assertEquals(
-    validateKnowledge(moduleNode.replaceAll("include", "outside")).valid,
-    false,
-  );
-  assertEquals(
-    validateKnowledge(
-      moduleNode.replace("<none />", "<none /><write>Writes.</write>"),
-    ).valid,
-    false,
-  );
-  assertEquals(
     validateKnowledge(moduleNode.replaceAll("m-demo", "M-DEMO")).valid,
     false,
   );
 });
 
 Deno.test("schema accepts canonical nodes of each tier", () => {
-  for (const content of [projectNode, moduleNode, verificationNode]) {
+  for (
+    const content of [
+      projectNode,
+      moduleNode,
+      moduleNode.replaceAll("m-demo", "s-demo"),
+      moduleNode.replaceAll("m-demo", "ss-demo"),
+      verificationNode,
+    ]
+  ) {
     const validation = validateKnowledge(content);
     assertEquals(validation, { valid: true, errors: [] });
   }
 });
 
-Deno.test("schema accepts named side effects and validates FQID form", () => {
-  const withEffects = moduleNode.replace(
-    "      <none />",
-    "      <cache-write>Writes cache.</cache-write>",
-  );
-  assertEquals(validateKnowledge(withEffects).valid, true);
+Deno.test("statements may describe effects and signatures without a codemap", () => {
+  const content = `<m-example>
+    <purpose>Record responses.</purpose>
+    <statements>
+      <headers><![CDATA[Accept Map<string, string>.]]></headers>
+      <cache-write>Write the response to disk.</cache-write>
+    </statements>
+  </m-example>`;
+  assertEquals(validateKnowledge(content), { valid: true, errors: [] });
+});
+
+Deno.test("architectural fields reject legacy grouping and verification fields", () => {
+  for (
+    const tag of [
+      "scope",
+      "principles",
+      "requirements",
+      "technology",
+      "contract",
+      "inputs",
+      "outputs",
+      "side-effects",
+      "scenarios",
+    ]
+  ) {
+    assertEquals(
+      validateKnowledge(moduleNode.replaceAll("statements", tag)).valid,
+      false,
+    );
+  }
+});
+
+Deno.test("schema validates FQID form", () => {
   assertEquals(isFqid("m-demo.literal-lookup"), true);
   assertEquals(isFqid("m-demo"), false);
   assertEquals(isFqid("m-demo."), false);
@@ -192,12 +181,36 @@ for (
   const [name, transform] of [
     ["unknown root tier", () => projectNode.replaceAll("p-demo", "x-demo")],
     [
-      "field outside the tier matrix",
+      "missing purpose",
+      () => moduleNode.replace("<purpose>Demo module.</purpose>", ""),
+    ],
+    [
+      "missing statements",
+      () => moduleNode.replace(/<statements>[\s\S]*?<\/statements>/, ""),
+    ],
+    [
+      "duplicate statements container",
       () =>
         moduleNode.replace(
-          "<m-demo>",
-          "<m-demo>\n  <technology>\n    <typescript>x</typescript>\n  </technology>",
+          "</statements>",
+          "</statements><statements><extra>Extra.</extra></statements>",
         ),
+    ],
+    [
+      "nested groups",
+      () =>
+        moduleNode.replace(
+          "<statements>",
+          "<statements><scope><include>Lookup.</include></scope>",
+        ),
+    ],
+    [
+      "bare text in statements",
+      () => moduleNode.replace("<statements>", "<statements>Ungrouped text"),
+    ],
+    [
+      "statement outside the list",
+      () => moduleNode.replace("<m-demo>", "<m-demo><extra>Extra.</extra>"),
     ],
     [
       "unknown field",
@@ -271,10 +284,6 @@ for (
           'target="m-demo"',
         ),
     ],
-    [
-      "side-effects without a marker or statement",
-      () => moduleNode.replace("      <none />", "      "),
-    ],
   ] as const
 ) {
   Deno.test(`knowledge schema rejects ${name}`, () => {
@@ -318,17 +327,8 @@ function docNode(name: string, content: string): DocNode {
       for (const scenario of field.children) {
         targets.push(scenario.attributes.get("target") ?? "");
       }
-    } else if (field.tag !== "purpose" && field.tag !== "codemap") {
-      const groups = field.tag === "scope" || field.tag === "contract"
-        ? field.children
-        : [field];
-      for (const group of groups) {
-        for (const statement of group.children) {
-          if (group.tag !== "side-effects" || statement.tag !== "none") {
-            statements.add(statement.tag);
-          }
-        }
-      }
+    } else if (field.tag === "statements") {
+      for (const statement of field.children) statements.add(statement.tag);
     }
   }
   return { name, id, tier: tierOf(id), parents, statements, files, targets };

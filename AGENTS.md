@@ -18,7 +18,8 @@ read event ──> fli ancestors ──> <frostline-context> block ──> agent
    Core walks these edges upward at read time — no downward scanning, no
    inference. Cache is disposable acceleration, never authority.
 - Nodes are XML contracts in `.frostline/graph/`, tiers `P`/`S`/`SS`/`M`,
-   lowercase kebab-case root tags match file stems. Address statements as
+   lowercase kebab-case root tags match file stems. Each architectural node
+   has a purpose, a flat statements list and an optional codemap. Address statements as
    `node-id.statement-id` (FQID), e.g. `m-resolution.literal-selector`.
 - Agents must not create new statements without user approval. Agents may
    freely create, change or remove codemap content.

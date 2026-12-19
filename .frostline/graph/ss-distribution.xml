@@ -2,21 +2,14 @@
 <!-- parents: @.frostline/graph/s-engineering.xml -->
 <ss-distribution>
   <purpose>Build and distribute standalone native Codex and DeepSeek Harness plugin bundles.</purpose>
-  <scope>
-    <include>
-      <target-platform>Linux x86_64; local checkout, development install, offline packages, manual release.</target-platform>
-      <build-scripts>Repository scripts/ tasks; separate Core, adapters, classifier, canonical skills.</build-scripts>
-    </include>
-    <exclude>
-      <project-initialization>No automatic project initialization, Git update, CI provider, or global semantic prompt.</project-initialization>
-    </exclude>
-  </scope>
-  <principles>
+
+  <statements>
+    <target-platform>Linux x86_64; local checkout, development install, offline packages, manual release.</target-platform>
+    <build-scripts>Repository scripts/ tasks; separate Core, adapters, classifier, canonical skills.</build-scripts>
+    <project-initialization>Distribution excludes automatic project initialization, Git updates, a CI provider, and global semantic prompts.</project-initialization>
     <component-independence>Bundling does not couple independent components.</component-independence>
     <runtime-dependencies>Installed binaries have no development toolchain requirement.</runtime-dependencies>
     <plugin-bundle>DSH plugin bundle is the artifact; user profiles are not distribution units.</plugin-bundle>
-  </principles>
-  <requirements>
     <native-bundles>One native bundle per harness contains Core, adapter, and canonical skills.</native-bundles>
     <standalone-core>Core can build independently of model frameworks and provider credentials.</standalone-core>
     <prebuilt-assets>Packages contain prebuilt components, exact skills, complete deterministic SHA256 manifests.</prebuilt-assets>
@@ -25,7 +18,8 @@
     <local-install>Local installation never updates the Git checkout; no GitHub Actions or automatic publishing.</local-install>
     <harness-compatibility>DSH compatibility is the exactly tested upstream revision declared in package peerDependencies, never an inferred broad range or fork compatibility.</harness-compatibility>
     <release-staging>Local release stages a Codex Git marketplace with binaries and DSH npm-compatible tarball; release does not publish.</release-staging>
-  </requirements>
+  </statements>
+
   <codemap>
 <![CDATA[
 * `scripts/build.sh` -> `packages/core` -> `fli` + `packages/read-classifier` -> `fli-classify-reads` + `integrations/codex/native` -> `frostline-codex` + `integrations/zcode/native` -> `frostline-zcode`

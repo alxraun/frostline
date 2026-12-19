@@ -5,31 +5,21 @@
     Expose FLI Core and the canonical skill inside OpenAI Codex through its native hooks, lifecycle, and context surfaces.
   </purpose>
 
-  <scope>
-    <include>
-      <adapter-layout>Physical owner: `integrations/codex`; synchronous successful Bash `PostToolUse` read trigger.</adapter-layout>
-      <context-transport>Context delivery via native `additionalContext`; diagnostics via `systemMessage`; lifecycle via SessionStart + PostCompact.</context-transport>
-      <skill-delivery>Skill delivery: plugin `skills/` catalog from canonical `packages/skills`.</skill-delivery>
-    </include>
-    <exclude>
-      <core-semantics>FLI declaration parsing, selector Resolution, graph-boundary inference, ontology semantics.</core-semantics>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <adapter-layout>Physical owner: `integrations/codex`; synchronous successful Bash `PostToolUse` read trigger.</adapter-layout>
+    <context-transport>Context delivery via native `additionalContext`; diagnostics via `systemMessage`; lifecycle via SessionStart + PostCompact.</context-transport>
+    <skill-delivery>Skill delivery: plugin `skills/` catalog from canonical `packages/skills`.</skill-delivery>
+    <core-semantics>This adapter excludes FLI declaration parsing, selector Resolution, graph-boundary inference, and ontology semantics.</core-semantics>
     <thin-adapter>The adapter remains thin regardless of implementation language.</thin-adapter>
     <shared-classifier>Shell read classification is a local Rust/native exception because the authoritative upstream implementation is Rust; classification is consumed from the shared `packages/read-classifier` and owns read classification only.</shared-classifier>
     <canonical-skill>Canonical skill remains harness-independent; Codex receives package-time exact copies.</canonical-skill>
-  </principles>
-
-  <requirements>
     <confirmed-reads>Only classifier-confirmed reliable reads become Core file observations; reads inside the plugin's own installation subtree are internal and never FLI events.</confirmed-reads>
     <shell-protocol>Pinned wire contract: shell `PostToolUse` `tool_input` is exactly `{"command": "..."}` and hook input carries the session `cwd`; a relative read resolves against that cwd — no suffix/unique-candidate heuristics; absolute reads pass through unchanged.</shell-protocol>
     <delivery-scope>DeliveryScope == `session_id + (agent_id | __main__)`; `PostCompact` resets matching context; SessionStart startup|clear resets session, resume preserves, compact resets main context.</delivery-scope>
     <session-reset>SessionStart performs reset/preserve plus a concise FLI-active status only; no FLI semantic `additionalContext`; FLI guidance routes through the native skill catalog.</session-reset>
     <core-timeout>Core subprocess exceeding the adapter's bounded budget is terminated with a user-visible internal diagnostic before the harness hook deadline.</core-timeout>
     <installation>Installation triggers no automatic Initialization and no Audit schedule; the package is self-contained for the supported runtime.</installation>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

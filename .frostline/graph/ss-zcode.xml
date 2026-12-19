@@ -5,25 +5,15 @@
     Expose FLI Core and the canonical skill inside ZCode through its Claude-compatible plugin hooks, lifecycle, and context surfaces.
   </purpose>
 
-  <scope>
-    <include>
-      <adapter-layout>Physical owner: `integrations/zcode`; synchronous successful `Read` and `Bash` `PostToolUse` triggers.</adapter-layout>
-      <context-transport>Context delivery via hook `hookSpecificOutput.additionalContext`; lifecycle via SessionStart source mapping.</context-transport>
-      <skill-delivery>Skill delivery: plugin `skills/` catalog from canonical `packages/skills`.</skill-delivery>
-    </include>
-    <exclude>
-      <core-semantics>FLI declaration parsing, selector Resolution, graph-boundary inference, ontology semantics.</core-semantics>
-      <runtime-installation>ZCode runtime installation or live execution verification (no installed runtime in the development environment).</runtime-installation>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <adapter-layout>Physical owner: `integrations/zcode`; synchronous successful `Read` and `Bash` `PostToolUse` triggers.</adapter-layout>
+    <context-transport>Context delivery via hook `hookSpecificOutput.additionalContext`; lifecycle via SessionStart source mapping.</context-transport>
+    <skill-delivery>Skill delivery: plugin `skills/` catalog from canonical `packages/skills`.</skill-delivery>
+    <core-semantics>This adapter excludes FLI declaration parsing, selector Resolution, graph-boundary inference, and ontology semantics.</core-semantics>
+    <runtime-installation>This adapter excludes ZCode runtime installation and live execution verification because no installed runtime exists in the development environment.</runtime-installation>
     <thin-adapter>The adapter remains thin regardless of implementation language; shell read classification is consumed from the shared `packages/read-classifier`.</thin-adapter>
     <native-protocol>Native ZCode `Read` wire facts are exact observations; ambiguous input is skipped, never guessed.</native-protocol>
     <canonical-skill>Canonical skill remains harness-independent; ZCode receives package-time exact copies.</canonical-skill>
-  </principles>
-
-  <requirements>
     <accepted-reads>Only the ZCode `Read` `tool_input` `file_path` (absolute per the upstream contract) and classifier-confirmed `Bash` reads become Core file observations; `Grep`, `Glob`, and all other tools are never FLI events; reads inside the plugin's own installation subtree are internal.</accepted-reads>
     <hook-protocol>Pinned wire contract: ZCode Claude-compatible hook stdin (`session_id`, `cwd`, `hook_event_name`, `tool_name`, `tool_input`), `Read` input exactly `{"file_path": ...}` (absolute, else skipped), `Bash` input exactly `{"command": "..."}`; a relative classifier read resolves against the hook `cwd` and is skipped when it is absent.</hook-protocol>
     <delivery-scope>DeliveryScope == `session_id + __main__`; `SessionStart` source `startup|clear` resets the session, `compact` resets the retained context, `resume|fork` preserves; ZCode has no `PostCompact` event.</delivery-scope>
@@ -31,7 +21,7 @@
     <context-channel>Context rides `hookSpecificOutput.additionalContext`; because ZCode exposes no per-hook user notice surface, delivery notices and diagnostics are prefixed onto the injected context, an explicit documented limitation.</context-channel>
     <failure-handling>Operational failure exits non-zero without `2`, preserving the original tool result and keeping the failure observable in hook diagnostics; Core exceeding the adapter's bounded budget is terminated before the hook deadline.</failure-handling>
     <workspace-config>Workspace `.zcode/config.json` hooks require ZCode Trust admission and are never used; distribution is a self-contained plugin bundle, and development installation waits for an available ZCode runtime.</workspace-config>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

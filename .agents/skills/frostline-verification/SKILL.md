@@ -19,7 +19,7 @@ Verification nodes (`<v-*>`) mirror architectural nodes to specify mechanical co
 - Every scenario `<scenario-name>` must have a mandatory `target` attribute containing an exact statement FQID (`target="node-id.statement-id"`).
 - One scenario proves the happy path of its target statement. Multiple scenarios per target are recommended: one proposition is proven complete only when its boundary cases fail loudly too (see section 4).
 - Verification nodes parent strictly one target architectural node, never another verification node.
-- Field set is fixed: `<command>`, `<test-files>`, `<scenarios>` (see the tier matrix in `frostline-graph`).
+- Field set is fixed: `<command>`, `<test-files>`, `<scenarios>`.
 
 ```xml
 <!-- parents: @.frostline/graph/m-dsh-plugin.xml -->

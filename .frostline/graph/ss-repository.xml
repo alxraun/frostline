@@ -5,31 +5,21 @@
     Physical organization and cleanliness contract for FLI source, packages, integrations, tests, tooling, knowledge, and derived state.
   </purpose>
 
-  <scope>
-    <include>
-      <top-level-layout>Top-level responsibilities: `packages/`, `integrations/`, `tests/`, `scripts/`, `.frostline/`, repository metadata.</top-level-layout>
-      <core-package>`packages/core`: harness-independent Core; `packages/skills`: canonical exported Agent Skill; `.agents/skills`: project-local skills.</core-package>
-      <adapter-packages>`integrations/&lt;harness&gt;`: one isolated subtree per harness; `tests`: centralized verification hierarchy; `scripts`: repository-wide operations.</adapter-packages>
-    </include>
-    <exclude>
-      <application-source>Application source, arbitrary scripts, logs, reports, build outputs, snapshots, debug files at repository root.</application-source>
-      <global-directories>Global catch-all directories; hidden unmanaged state; arbitrary persistent files under user home/config.</global-directories>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <top-level-layout>Top-level responsibilities: `packages/`, `integrations/`, `tests/`, `scripts/`, `.frostline/`, repository metadata.</top-level-layout>
+    <core-package>`packages/core`: harness-independent Core; `packages/skills`: canonical exported Agent Skill; `.agents/skills`: project-local skills.</core-package>
+    <adapter-packages>`integrations/&lt;harness&gt;`: one isolated subtree per harness; `tests`: centralized verification hierarchy; `scripts`: repository-wide operations.</adapter-packages>
+    <application-source>The repository excludes application source, arbitrary scripts, logs, reports, build outputs, snapshots, and debug files at repository root.</application-source>
+    <global-directories>The repository excludes global catch-all directories, hidden unmanaged state, and arbitrary persistent files under the user home or config directories.</global-directories>
     <component-cohesion>High cohesion: component-specific source, assets, native code, tooling, and fixtures stay with their owner.</component-cohesion>
     <generated-output>Generated/transient output is not source; reproducibility inputs such as lockfiles are allowed in Git.</generated-output>
     <repository-tasks>Repository-wide repeatable operations live in `scripts/`; component-specific ones stay component-local; one-off/debug scripts stay in a temporary workspace.</repository-tasks>
-  </principles>
-
-  <requirements>
     <transient-state>Build, run, test, model, and intermediate outputs are forbidden in Git.</transient-state>
     <reusable-cache>Reusable disposable state goes to the OS shared cache directory; ephemeral working state to the OS temporary directory; cache removal loses only acceleration/resume, never canonical truth.</reusable-cache>
     <published-knowledge>Published knowledge files are canonical source, not generated garbage.</published-knowledge>
     <language-tooling>Component-specific non-TypeScript/native code is colocated with its owner.</language-tooling>
     <implementation-layout>Source layout and import paths are not FLI parent authority.</implementation-layout>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

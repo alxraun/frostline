@@ -5,25 +5,15 @@
     Expose local ancestor context and bounded full-graph discovery as one deterministic pipeline.
   </purpose>
 
-  <scope>
-    <include>
-      <ancestor-operation>Operation `ancestors`: transitive semantic parents of actually read files.</ancestor-operation>
-      <graph-operation>Operation `graph`: one inferred/explicit finite boundary, one full scan, external ancestor-only continuation.</graph-operation>
-      <delivery-tracking>Delivery: scope-keyed context injection with reset semantics.</delivery-tracking>
-    </include>
-    <exclude>
-      <external-discovery>Downward discovery inside `ancestors`.</external-discovery>
-      <boundary-expansion>Widening of the full-discovery region because a parent resolves outside it.</boundary-expansion>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <ancestor-operation>Operation `ancestors`: transitive semantic parents of actually read files.</ancestor-operation>
+    <graph-operation>Operation `graph`: one inferred/explicit finite boundary, one full scan, external ancestor-only continuation.</graph-operation>
+    <delivery-tracking>Delivery: scope-keyed context injection with reset semantics.</delivery-tracking>
+    <external-discovery>`ancestors` excludes downward discovery.</external-discovery>
+    <boundary-expansion>Graph discovery excludes widening of the full-discovery region because a parent resolves outside it.</boundary-expansion>
     <filesystem-authority>Authority: filesystem plus child-owned `parents` declarations; derived state is acceleration/history only.</filesystem-authority>
     <working-directory>`cwd` may resolve relative CLI paths but is never semantic boundary authority.</working-directory>
     <independent-scopes>One process/session may operate on unrelated files/scopes without a session-global project root.</independent-scopes>
-  </principles>
-
-  <requirements>
     <ancestor-anchor>`ancestors` requires an existing regular FILE; it never calls `ProjectIndex.scan`; cost depends only on traversed ancestry and literal-lookup depth.</ancestor-anchor>
     <graph-anchor>`graph` accepts an existing file or directory anchor; a directory anchor selects scope and produces no `focus`.</graph-anchor>
     <boundary-priority>Graph boundary priority: explicit `--root` override -> nearest ancestor containing `.frostline/` -> nearest containing `.git/` -> top-level child of `HOME` containing the anchor; if no safe boundary is inferable, an explicit root is required.</boundary-priority>
@@ -35,7 +25,7 @@
     <delivery-identity>DeliveryScope identifiers are opaque and may span files from unrelated graph scopes.</delivery-identity>
     <hidden-context>Hidden model context is never heuristically reconstructed.</hidden-context>
     <invalid-branches>An invalid or cyclic branch never destroys independent valid branches.</invalid-branches>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

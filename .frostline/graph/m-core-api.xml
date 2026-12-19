@@ -3,15 +3,10 @@
 <m-core-api>
   <purpose>Expose the runtime through the Frostline TypeScript API and CLI.</purpose>
 
-  <scope>
-    <include>
-      <package-surface>Package target: packages/core; canonical CLI `fli` and public TypeScript API `Frostline`.</package-surface>
-    </include>
-  </scope>
-
-  <requirements>
+  <statements>
+    <package-surface>Package target: packages/core; canonical CLI `fli` and public TypeScript API `Frostline`.</package-surface>
     <typescript-api>Public TypeScript API: `Frostline.ancestors`, `Frostline.graph`, `Frostline.resetContext`, `Frostline.resetSession`; no deprecated read request types.</typescript-api>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

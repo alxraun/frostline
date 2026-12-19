@@ -6,31 +6,21 @@
     runtime-framework coupling.
   </purpose>
 
-  <scope>
-    <include>
-      <runtime>Runtime: declaration parser, Resolution, graph boundary inference, Discovery, Graph, Context, Delivery.</runtime>
-      <knowledge-schema>Knowledge schema contracts: tier matrix, statement grammar, FQID addressing validation.</knowledge-schema>
-    </include>
-    <exclude>
-      <skill-management>Agent Skills ownership, packaging, registration.</skill-management>
-      <harness-apis>Harness APIs, prompt interpretation, repository-scale semantic inference.</harness-apis>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <runtime>Runtime: declaration parser, Resolution, graph boundary inference, Discovery, Graph, Context, Delivery.</runtime>
+    <knowledge-schema>Core validates node fields, flat statements and FQID syntax.</knowledge-schema>
+    <skill-management>Core excludes Agent Skills ownership, packaging, and registration.</skill-management>
+    <harness-apis>Core excludes harness APIs, prompt interpretation, and repository-scale semantic inference.</harness-apis>
     <semantic-authority>Core is the single authority for FLI declaration parsing, graph semantics, and node schema validation.</semantic-authority>
     <integration-boundary>Integrations provide observed file paths and consume Core output; they never infer FLI roots or parse declarations.</integration-boundary>
     <skill-independence>Core correctness is independent of Agent Skills existence, build, installation, configuration.</skill-independence>
     <dependency-direction>Dependency direction: Core does not depend on Integrations.</dependency-direction>
     <disposable-cache>Derived cache is disposable acceleration, never semantic authority.</disposable-cache>
-  </principles>
-
-  <requirements>
     <standalone-core>Core build, test, use, and release cannot require Agent Skills, a model framework, or provider credentials.</standalone-core>
     <deterministic-inputs>Core execution uses deterministic filesystem/state inputs only.</deterministic-inputs>
     <cli-commands>Canonical CLI: `fli ancestors FILE [FILE...]` and `fli graph FILE|DIR [--root DIR]`; no `fli read` alias.</cli-commands>
     <state-independence>Correctness never depends on cache, daemon, watcher, Git state, or long-lived process state; cache removal yields clean rebuild/reinjection only.</state-independence>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

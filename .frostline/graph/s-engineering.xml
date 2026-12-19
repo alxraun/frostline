@@ -5,30 +5,20 @@
     Keep the FLI product understandable, cohesive, reproducible, and verifiable: repository organization, testing, validation, and distribution.
   </purpose>
 
-  <scope>
-    <include>
-      <repository-layout>Repository cleanliness and physical organization contract.</repository-layout>
-      <verification>Centralized mechanically executable verification system.</verification>
-      <release-gates>Release-confidence validation process and release gates.</release-gates>
-      <distribution>Reproducible package composition and installation.</distribution>
-    </include>
-    <exclude>
-      <runtime-semantics>Runtime or knowledge-model semantics.</runtime-semantics>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <repository-layout>Repository cleanliness and physical organization contract.</repository-layout>
+    <verification>Centralized mechanically executable verification system.</verification>
+    <release-gates>Release-confidence validation process and release gates.</release-gates>
+    <distribution>Reproducible package composition and installation.</distribution>
+    <runtime-semantics>This domain excludes runtime and knowledge-model semantics.</runtime-semantics>
     <physical-ownership>Every persistent file has one obvious owner/place; physical organization expresses implementation responsibility, not semantic ontology.</physical-ownership>
     <observable-invariants>Observable invariant/user path over implementation-mirroring test volume; mechanical architecture enforcement over prose-only rules.</observable-invariants>
     <clean-project>Clean project stays unchanged; ambiguous evidence fails closed.</clean-project>
     <component-isolation>Installation unity is not component coupling; component-specific tooling stays with its owner.</component-isolation>
-  </principles>
-
-  <requirements>
     <clean-build>Successful build/test without intentional product mutation leaves a clean repository status; program execution leaves no unmanaged persistent traces.</clean-build>
     <skill-ownership>The canonical skill lives once in `packages/skills`; integrations package/register it without semantic copies. Project-local skills live in `.agents/skills/` and are never distributed.</skill-ownership>
     <reproducible-builds>Checkout-identical builds produce equal normalized content manifests; incidental timestamps/filesystem metadata are not content identity.</reproducible-builds>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

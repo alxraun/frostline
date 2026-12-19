@@ -15,11 +15,13 @@ export const knowledgeTiers = [
 
 export type KnowledgeTier = (typeof knowledgeTiers)[number];
 
+const architecturalFields = ["purpose", "statements", "codemap"] as const;
+
 export const tierFields: Record<KnowledgeTier, readonly string[]> = {
-  project: ["purpose", "scope", "principles", "technology", "codemap"],
-  system: ["purpose", "scope", "principles", "requirements", "codemap"],
-  subsystem: ["purpose", "scope", "principles", "requirements", "codemap"],
-  module: ["purpose", "scope", "requirements", "contract", "codemap"],
+  project: architecturalFields,
+  system: architecturalFields,
+  subsystem: architecturalFields,
+  module: architecturalFields,
   verification: ["command", "test-files", "scenarios"],
 };
 
@@ -79,7 +81,9 @@ export function validateKnowledge(content: string): KnowledgeValidation {
   }
 
   const allowed = tier === undefined ? undefined : new Set(tierFields[tier]);
-  const statements = new Set<string>();
+  if (document.text.trim() || document.cdata.length) {
+    errors.push("Node content must be inside fields");
+  }
   const seen = new Set<string>();
   for (const field of document.children) {
     if (allowed !== undefined && !allowed.has(field.tag)) {
@@ -92,15 +96,19 @@ export function validateKnowledge(content: string): KnowledgeValidation {
       errors.push(`field \`${field.tag}\` appears more than once`);
     }
     seen.add(field.tag);
-    validateField(field, statements, errors);
+    validateField(field, errors);
   }
 
+  if (tier && tier !== "verification") {
+    for (const required of ["purpose", "statements"]) {
+      if (!seen.has(required)) errors.push(`Missing field: ${required}`);
+    }
+  }
   return { valid: errors.length === 0, errors };
 }
 
 function validateField(
   field: Element,
-  statements: Set<string>,
   errors: string[],
 ): void {
   if (field.tag === "purpose") {
@@ -117,42 +125,24 @@ function validateField(
     return;
   }
   if (field.tag === "command") return;
-  const groups = field.tag === "scope"
-    ? ["include", "exclude"]
-    : field.tag === "contract"
-    ? ["inputs", "outputs", "side-effects"]
-    : field.tag === "test-files"
-    ? ["file"]
-    : undefined;
-  if (!groups) {
-    validateStatements(field, statements, errors);
+  if (field.tag === "test-files") {
+    if (field.text.trim() || field.cdata.length || !field.children.length) {
+      errors.push("Expected file entries in test-files");
+    }
+    for (const file of field.children) {
+      if (file.tag !== "file" || file.children.length) {
+        errors.push(
+          "test-files entries must be file elements with direct text",
+        );
+      }
+    }
     return;
   }
-
-  if (field.text.trim() || field.cdata.length || !field.children.length) {
-    errors.push(`Expected child groups in ${field.tag}`);
-  }
-  const seen = new Set<string>();
-  for (const group of field.children) {
-    if (!groups.includes(group.tag)) {
-      errors.push(`Unexpected ${group.tag} in ${field.tag}`);
-      continue;
-    }
-    if (group.tag === "file") {
-      if (group.children.length) errors.push("file must be direct text");
-      continue;
-    }
-    if (seen.has(group.tag)) errors.push(`Duplicate group ${group.tag}`);
-    seen.add(group.tag);
-    validateStatements(group, statements, errors);
-  }
+  validateStatements(field, errors);
 }
 
-function validateStatements(
-  container: Element,
-  seen: Set<string>,
-  errors: string[],
-): void {
+function validateStatements(container: Element, errors: string[]): void {
+  const seen = new Set<string>();
   if (
     container.text.trim() || container.cdata.length ||
     (!container.children.length && container.tag !== "scenarios")
@@ -161,16 +151,6 @@ function validateStatements(
   }
   for (const statement of container.children) {
     const id = statement.tag;
-    if (container.tag === "side-effects" && id === "none") {
-      if (
-        container.children.length !== 1 || statement.children.length ||
-        statement.text.trim() || statement.cdata.length ||
-        statement.attributes.size
-      ) {
-        errors.push("Use <none /> alone for absent side effects");
-      }
-      continue;
-    }
     if (!isStatementId(id)) errors.push(`Invalid statement name: ${id}`);
     if (seen.has(id)) errors.push(`Duplicate statement: ${id}`);
     seen.add(id);

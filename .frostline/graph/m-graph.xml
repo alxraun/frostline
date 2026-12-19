@@ -5,18 +5,11 @@
     Provide one deterministic graph model of participating FLI files and child-owned ancestry edges for inspection clients.
   </purpose>
 
-  <scope>
-    <include>
-      <participation>Participation set and canonical edges inside one graph boundary plus external ancestry.</participation>
-      <graph-api>`GraphOutput` contract for clients (e.g. graph viewers).</graph-api>
-    </include>
-    <exclude>
-      <declaration-processing>Declaration parsing, resolution, boundary inference.</declaration-processing>
-      <visualization>Visualization-specific pruning.</visualization>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <participation>Participation set and canonical edges inside one graph boundary plus external ancestry.</participation>
+    <graph-api>`GraphOutput` contract for clients (e.g. graph viewers).</graph-api>
+    <declaration-processing>The graph model excludes declaration parsing, resolution, and boundary inference.</declaration-processing>
+    <visualization>The graph model excludes visualization-specific pruning.</visualization>
     <acyclic-topology>Topology is a DAG; a cycle is a diagnostic and the cyclic branch is excluded from valid ancestor context.</acyclic-topology>
     <edge-direction>`A parents @B` == edge `A -> B`; filesystem adjacency alone is not an edge; Git ignore/tracked state is not participation authority.</edge-direction>
     <undeclared-anchor>A file anchor without a declaration is valid and may be absent from `nodes`; a directory anchor is never a node or focus merely because requested.</undeclared-anchor>
@@ -24,20 +17,11 @@
     <graph-result>`GraphOutput` = `root` + optional participating `focus` metadata + participating `nodes` + canonical `edges` + diagnostics; external nodes may use absolute identities.</graph-result>
     <client-anchor>Graph clients provide a FILE anchor and consume `GraphOutput`; they do not parse FLI declarations or infer roots independently.</client-anchor>
     <duplicate-edges>Duplicate canonical edges are idempotent; an invalid branch is isolated while independent valid branches are preserved.</duplicate-edges>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <anchor-path>`GraphRequest.anchor`: existing file or directory path.</anchor-path>
-      <root-override>Optional explicit root override.</root-override>
-    </inputs>
-    <outputs>
-      <graph-output>`GraphOutput` with root, focus, nodes, edges, diagnostics.</graph-output>
-    </outputs>
-    <side-effects>
-      <discovery-cache>May refresh disposable discovery cache.</discovery-cache>
-    </side-effects>
-  </contract>
+    <anchor-path>Takes `GraphRequest.anchor`, an existing file or directory path, as input.</anchor-path>
+    <root-override>Takes an optional explicit root override as input.</root-override>
+    <graph-output>Produces `GraphOutput` with root, focus, nodes, edges, and diagnostics.</graph-output>
+    <discovery-cache>Graph discovery may refresh its disposable cache.</discovery-cache>
+  </statements>
 
   <codemap>
 <![CDATA[

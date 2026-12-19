@@ -3,21 +3,14 @@
 <m-resolution>
   <purpose>
     Resolve child-owned literal `parents` selectors by nearest-upward filesystem lookup, and infer
-    the finite graph-discovery boundary for `graph` anchors.
+    the finite graph-discovery boundary for `graph` anchors. Resolution has no side effects.
   </purpose>
 
-  <scope>
-    <include>
-      <selector-lookup>Selector compilation and literal upward lookup through filesystem root.</selector-lookup>
-      <boundary-inference>Graph boundary inference from a file/directory anchor.</boundary-inference>
-    </include>
-    <exclude>
-      <repository-search>Repository-wide search, glob expansion, project/workspace root concepts.</repository-search>
-      <downward-discovery>Downward discovery.</downward-discovery>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <selector-lookup>Selector compilation and literal upward lookup through filesystem root.</selector-lookup>
+    <boundary-inference>Graph boundary inference from a file/directory anchor.</boundary-inference>
+    <repository-search>Resolution excludes repository-wide search, glob expansion, and project/workspace root concepts.</repository-search>
+    <downward-discovery>Resolution excludes downward discovery.</downward-discovery>
     <literal-selector>Selector form: `@` + literal relative path; `@` is mandatory.</literal-selector>
     <lookup-order>Lookup: declaring-file directory -> ancestor directories -> filesystem root; the first candidate base where the literal target is a valid canonical regular file wins.</lookup-order>
     <target-validation>A literal selector resolves to exactly one canonical target or a diagnostic; a missing candidate at one level continues upward; no valid target through filesystem root is a diagnostic.</target-validation>
@@ -25,21 +18,11 @@
     <forbidden-targets>`.git`, symlinks, and generated/derived paths are excluded target space; symlink traversal and canonical symlink targets are forbidden.</forbidden-targets>
     <resolution-independence>Resolution has no dependency on `.frostline`, `.git`, `HOME`, `cwd`, workspace, project, graph cache, or full scan; `cwd` is permitted only as lexical base for a relative CLI path.</resolution-independence>
     <boundary-priority>Graph boundary inference: 1) explicit `--root` when supplied and containing the anchor; 2) nearest ancestor directory containing `.frostline/`; 3) nearest containing a Git root; 4) top-level child directory of `HOME` containing the anchor.</boundary-priority>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <selector-context>Selector raw text and declaring-file directory.</selector-context>
-      <graph-anchor>Graph anchor path and optional explicit root.</graph-anchor>
-    </inputs>
-    <outputs>
-      <resolution-outcome>`ResolutionOutcome`: canonical target or diagnostic.</resolution-outcome>
-      <graph-boundary>`graphBoundary`: one finite scan root or a requirement for explicit root.</graph-boundary>
-    </outputs>
-    <side-effects>
-      <none />
-    </side-effects>
-  </contract>
+    <selector-context>Takes selector raw text and declaring-file directory as input.</selector-context>
+    <graph-anchor>Takes graph anchor path and optional explicit root as input.</graph-anchor>
+    <resolution-outcome>Produces `ResolutionOutcome` with a canonical target or diagnostic.</resolution-outcome>
+    <graph-boundary>Produces `graphBoundary` with one finite scan root or a requirement for an explicit root.</graph-boundary>
+  </statements>
 
   <codemap>
 <![CDATA[

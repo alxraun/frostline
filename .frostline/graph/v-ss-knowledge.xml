@@ -8,7 +8,7 @@
   </test-files>
 
   <scenarios>
-    <tier-matrix target="ss-knowledge.tier-fields">the tier field matrix is exposed as the canonical knowledge contract.</tier-matrix>
+    <tier-matrix target="ss-knowledge.tier-fields">the tier field matrix maps every architectural tier to the same fields (purpose, statements, optional codemap) and verification to command, test-files, scenarios.</tier-matrix>
     <scenario-references target="ss-knowledge.scenario-targets">scenario targets address statements by FQID form.</scenario-references>
   </scenarios>
 </v-ss-knowledge>

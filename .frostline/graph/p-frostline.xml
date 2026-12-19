@@ -6,22 +6,15 @@
     delivered to agents as deterministic read-time ancestor context.
   </purpose>
 
-  <scope>
-    <include>
-      <core>Core: lightweight harness-independent deterministic FLI capability.</core>
-      <runtime>Runtime: declaration parsing, ancestor Resolution, graph-boundary inference, Discovery, Graph, Context, Delivery.</runtime>
-      <knowledge-model>Knowledge model: XML contract nodes in tiers Project/System/Subsystem/Module plus a Verification plane.</knowledge-model>
-      <agent-skills>Exported Agent skill: frostline-graph. Project-local authoring skills (frostline-verification, frostline-logging) live in `.agents/skills/` and are not part of the distributed product.</agent-skills>
-      <harness-integrations>Harness integrations: thin observation/delivery adapters.</harness-integrations>
-    </include>
-    <exclude>
-      <model-inference>Model inference or provider credentials in Core correctness.</model-inference>
-      <semantic-repair>Repository-scale semantic construction/repair skills beyond the FLI skill set.</semantic-repair>
-      <session-prompts>Global semantic Session Start prompts.</session-prompts>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <core>Core: lightweight harness-independent deterministic FLI capability.</core>
+    <runtime>Runtime: declaration parsing, ancestor Resolution, graph-boundary inference, Discovery, Graph, Context, Delivery.</runtime>
+    <knowledge-model>Knowledge model: XML contract nodes in tiers Project/System/Subsystem/Module plus a Verification plane.</knowledge-model>
+    <agent-skills>Exported Agent skill: frostline-graph. Project-local authoring skills (frostline-verification, frostline-logging) live in `.agents/skills/` and are not part of the distributed product.</agent-skills>
+    <harness-integrations>Harness integrations: thin observation/delivery adapters.</harness-integrations>
+    <model-inference>Core correctness excludes model inference and provider credentials.</model-inference>
+    <semantic-repair>The FLI skill set excludes repository-scale semantic construction and repair skills.</semantic-repair>
+    <session-prompts>FLI excludes global semantic Session Start prompts.</session-prompts>
     <architectural-hierarchy>Architectural hierarchy: the graph decomposes global intent down to concrete implementation modules (M -> SS -> S -> P).</architectural-hierarchy>
     <inherited-knowledge>Inheritance without duplication: a statement is anchored at the highest applicable abstraction level; descendants inherit context.</inherited-knowledge>
     <contract-authority>Contract-driven authority: contracts are primary; implementation source realizes specified contractual obligations.</contract-authority>
@@ -31,16 +24,13 @@
     <separate-resolution>Parent Resolution and graph-boundary inference are separate mechanisms.</separate-resolution>
     <boundary-ownership>Graph boundary is Core-owned: explicit root -> nearest .frostline/ -> nearest .git/ -> top-level child of HOME; cwd and session identity never define a semantic root.</boundary-ownership>
     <session-isolation>One session may traverse unrelated files/scopes without semantic bleed; HOME itself is never an implicit full-scan region.</session-isolation>
-    <statement-ownership>One statement -> one owning node -> one field -> one FQID address.</statement-ownership>
+    <statement-ownership>Each statement belongs to one node and has one FQID.</statement-ownership>
     <skill-routing>Model-facing FLI routing uses native skill catalog descriptions only.</skill-routing>
-  </principles>
-
-  <technology>
     <implementation-languages>TypeScript is the default implementation language; non-TypeScript code exists only as justified owner-local capability (Codex Rust read classifier).</implementation-languages>
     <release-platforms>Release target: Codex plugin, Linux x86_64; active development target: DeepSeek Harness, Linux x86_64.</release-platforms>
     <offline-packages>Installed packages are self-contained and offline; no undeclared runtime dependency or development toolchain.</offline-packages>
     <test-runner>Deno is the canonical development test runner; reproducibility inputs (lockfiles) are pinned.</test-runner>
-  </technology>
+  </statements>
 
   <codemap>
 <![CDATA[

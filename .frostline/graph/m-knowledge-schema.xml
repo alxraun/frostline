@@ -2,43 +2,26 @@
 <!-- parents: @.frostline/graph/ss-knowledge.xml -->
 <m-knowledge-schema>
   <purpose>
-    Mechanically validate FLI knowledge nodes: tier matrix conformance, statement grammar, node-wide uniqueness, and FQID addressing.
+    Mechanically validate FLI knowledge nodes: tier field conformance, flat statement grammar, node-wide uniqueness, and FQID addressing. Validation has no side effects.
   </purpose>
 
-  <scope>
-    <include>
-      <schema-validation>Validation of XML node content against the tier/statement schema.</schema-validation>
-    </include>
-    <exclude>
-      <runtime-behavior>Graph semantics, delivery, harness behavior.</runtime-behavior>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <schema-validation>Validation of XML node content against the tier/statement schema.</schema-validation>
+    <runtime-behavior>Validation excludes graph semantics, delivery, and harness behavior.</runtime-behavior>
     <node-identity>Root tag must match the node ID pattern of a known tier (`p-*`, `s-*`, `ss-*`, `m-*`, `v-*`).</node-identity>
-    <tier-fields>Container fields must be within the tier's allowed field set; unknown fields are diagnosed.</tier-fields>
+    <tier-fields>Core validates top-level fields against `tierFields` and reports unknown or duplicate fields.</tier-fields>
     <statement-names>Statement IDs use lowercase kebab-case without type prefixes and are unique across the node.</statement-names>
-    <statement-structure>Containers determine statement types. Scope groups statements under include and exclude. `purpose` is direct text; absent side effects use `&lt;side-effects&gt;&lt;none /&gt;&lt;/side-effects&gt;`.</statement-structure>
+    <statement-structure>Each statement is a named direct-text child of `statements`. Nested groups are invalid.</statement-structure>
     <scenario-targets>Every scenario's `target` attribute must resolve to a valid FQID form `node-id.statement-id`.</scenario-targets>
     <codemap-format>The codemap must be wrapped in CDATA; content is restricted to identifiers and relation operators.</codemap-format>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <knowledge-text>Knowledge file content as strict UTF-8 text.</knowledge-text>
-    </inputs>
-    <outputs>
-      <validation-result>`KnowledgeValidation` with valid flag and error list.</validation-result>
-    </outputs>
-    <side-effects>
-      <none />
-    </side-effects>
-  </contract>
+    <knowledge-text>Takes knowledge file content as strict UTF-8 text.</knowledge-text>
+    <validation-result>Produces `KnowledgeValidation` with a valid flag and error list.</validation-result>
+  </statements>
 
   <codemap>
 <![CDATA[
 * `validateKnowledge` -> `parseXml` -> `parseElement` -> `parseAttributes` -> `validateField` -> `KnowledgeValidation`
-* `tierPatterns` -> `tierOf` -> `tierFields` == `allowedFields`
+* `tierPatterns` -> `tierOf` -> `tierFields` : `Project` | `System` | `Subsystem` | `Module` -> `purpose` + `statements` + `codemap` | `Verification` -> `command` + `test-files` + `scenarios`
 * `namePattern` + `typePrefix` -> `isStatementId` -> `validateStatements`
 * `isFqid` : `node-id` + `.` + `statement-id` -> `scenario.target`
 * `validateCodemap` -> CDATA + identifier charset

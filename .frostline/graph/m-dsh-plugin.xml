@@ -5,35 +5,19 @@
     Implement the DSH adapter wiring: core runner transport, skill registration, lifecycle handling, and notices.
   </purpose>
 
-  <scope>
-    <include>
-      <extension-points>DSH typed extension points: tools/post-execute, agent/session-start, session/event, ctx.skills.</extension-points>
-    </include>
-    <exclude>
-      <core-semantics>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</core-semantics>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <extension-points>DSH typed extension points: tools/post-execute, agent/session-start, session/event, ctx.skills.</extension-points>
+    <core-semantics>The plugin excludes graph, knowledge schema, Resolution, root detection, cache, and ontology implementation.</core-semantics>
     <accepted-observations>`observedReadPath` extracts the canonical path only from accepted, unmodified native `read` results; `observedBashCommand` plus `bashReadFiles` classify accepted, unmodified `bash` results through the bundled `fli-classify-reads` shared classifier, resolving relative paths only against a reliable absolute command cwd: an absolute bash `workdir` argument takes precedence over the session cwd, and with neither, relative classified paths are safely skipped.</accepted-observations>
     <bundled-runner>The core runner invokes bundled `fli ancestors` and returns context, diagnostics/state warnings, and injection status; a classifier failure is an explicit operational diagnostic and never replaces or rejects the original tool result.</bundled-runner>
     <notice-policy>Notices follow ss-adapter-ux via `createUxMode` and `outputNotices`; `resolveDiagnosticsMode` reads `process.env.FLI_DIAGNOSTICS`.</notice-policy>
     <context-delivery>Non-empty newly delivered context is injected via `additionalContexts` with a user-visible injection notice; empty/already-delivered context emits no repetitive success status.</context-delivery>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <tool-result>DSH tool post-execute result for the native `read` tool or the `bash` tool.</tool-result>
-      <lifecycle-events>Reliable Agent/session lifecycle events.</lifecycle-events>
-    </inputs>
-    <outputs>
-      <additional-contexts>`additionalContexts` injection and DSH-native notices.</additional-contexts>
-      <registered-skills>Skill registrations through `ctx.skills`.</registered-skills>
-    </outputs>
-    <side-effects>
-      <delivery-state>Updates bundled Core delivery state through reset operations.</delivery-state>
-    </side-effects>
-  </contract>
+    <tool-result>Receives the DSH tool post-execute result for the native `read` tool or the `bash` tool as input.</tool-result>
+    <lifecycle-events>Receives reliable Agent/session lifecycle events as input.</lifecycle-events>
+    <additional-contexts>Produces `additionalContexts` injection and DSH-native notices.</additional-contexts>
+    <registered-skills>Produces skill registrations through `ctx.skills`.</registered-skills>
+    <delivery-state>Updates bundled Core delivery state through reset operations.</delivery-state>
+  </statements>
 
   <codemap>
 <![CDATA[

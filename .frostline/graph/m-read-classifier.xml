@@ -2,21 +2,14 @@
 <!-- parents: @.frostline/graph/s-integration.xml -->
 <m-read-classifier>
   <purpose>
-    Provide one deterministic shell read classifier, shared by every harness adapter, so all integrations observe the same read facts from shell tool calls.
+    Provide one deterministic shell read classifier, shared by every harness adapter, so all integrations observe the same read facts from shell tool calls. Classification has no side effects.
   </purpose>
 
-  <scope>
-    <include>
-      <shell-parsing>Parsing shell scripts into best-effort read file paths via the pinned upstream Codex shell-command classifier.</shell-parsing>
-      <json-transport>A stdin/stdout JSON transport executable for non-Rust adapters.</json-transport>
-    </include>
-    <exclude>
-      <path-resolution>Path resolution against a working directory; model-visibility, installation-subtree, or deduplication policy beyond order preservation.</path-resolution>
-      <core-delivery>Core invocation, ancestor resolution, or FLI semantics of any kind.</core-delivery>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <shell-parsing>Parsing shell scripts into best-effort read file paths via the pinned upstream Codex shell-command classifier.</shell-parsing>
+    <json-transport>A stdin/stdout JSON transport executable for non-Rust adapters.</json-transport>
+    <path-resolution>The classifier excludes path resolution against a working directory, and excludes model-visibility, installation-subtree, or deduplication policy beyond order preservation.</path-resolution>
+    <core-delivery>The classifier excludes Core invocation, ancestor resolution, and FLI semantics of any kind.</core-delivery>
     <library-api>`classify_reads(script)` returns the upstream classifier's `Read` paths deduplicated in first-seen order; non-read or ambiguous commands yield no paths.</library-api>
     <path-spelling>The classifier returns paths verbatim from parsing; relative paths stay relative and are resolved by the calling adapter against its own reliable command cwd.</path-spelling>
     <transport-api>The transport executable reads `{"commands": [...]}` and writes `{"reads": [...]}`; malformed input or failed execution is a nonzero exit with a stderr diagnostic, never a guessed empty success.</transport-api>
@@ -24,21 +17,11 @@
     <shared-implementation>One classification implementation: adapters classify shell reads only through this package, never through local forks of the upstream classifier.</shared-implementation>
     <exact-reads>The classifier returns exactly what the pinned upstream classifier reports and never invents or filters read facts.</exact-reads>
     <harness-independence>The package knows no harness, hook surface, or session concept.</harness-independence>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <shell-script>Library: one shell script string.</shell-script>
-      <json-request>Transport: JSON object `{"commands": [string]}` on stdin.</json-request>
-    </inputs>
-    <outputs>
-      <read-paths>Library: read path strings deduplicated in first-seen order.</read-paths>
-      <json-response>Transport: JSON object `{"reads": [string]}` on stdout.</json-response>
-    </outputs>
-    <side-effects>
-      <none />
-    </side-effects>
-  </contract>
+    <shell-script>Takes one shell script string as library input.</shell-script>
+    <json-request>Takes the transport input JSON object `{"commands": [string]}` on stdin.</json-request>
+    <read-paths>Produces library output read path strings deduplicated in first-seen order.</read-paths>
+    <json-response>Produces the transport output JSON object `{"reads": [string]}` on stdout.</json-response>
+  </statements>
 
   <codemap>
 <![CDATA[

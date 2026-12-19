@@ -25,12 +25,12 @@ Every graph node is an individual XML file; the root tag matches the node's uniq
 
 ### 2.1. Tier Matrix
 
-| Tier             | Root Tag | Scope & Scale                                                  | Allowed Fields (Strict Closed Set)                                    |
-| ---------------- | -------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Project**      | `<p-*>`  | Global intent, deliverable unit, platform & macro-layout.      | `<purpose>`, `<scope>`, `<principles>`, `<technology>`, `<codemap>`   |
-| **System**       | `<s-*>`  | Autonomous domain, major service, or system protocol boundary. | `<purpose>`, `<scope>`, `<principles>`, `<requirements>`, `<codemap>` |
-| **Subsystem**    | `<ss-*>` | Functional cluster of modules, pipeline orchestration.         | `<purpose>`, `<scope>`, `<principles>`, `<requirements>`, `<codemap>` |
-| **Module**       | `<m-*>`  | Atomic implementation component: interface contract and logic. | `<purpose>`, `<scope>`, `<requirements>`, `<contract>`, `<codemap>`   |
+| Tier | Root tag | Architectural responsibility |
+| --- | --- | --- |
+| Project | `<p-*>` | Global intent, deliverable, platform and layout |
+| System | `<s-*>` | Autonomous domain, major service or protocol boundary |
+| Subsystem | `<ss-*>` | Functional cluster of modules or pipeline |
+| Module | `<m-*>` | Concrete implementation component and its public interface |
 
 The verification plane (`<v-*>`) is specified by the project-local `frostline-verification` skill (`.agents/skills/`); verification nodes live in `.frostline/graph/` side by side with architectural nodes.
 
@@ -41,7 +41,7 @@ The verification plane (`<v-*>`) is specified by the project-local `frostline-ve
 - **Tier Collapse (Direct Attachment):** An intermediate tier (`ss-*` or `s-*`) is introduced **only** if the grouping holds its own distinct domain invariants, policies, or contracts. In the absence of intermediate invariants, a child module (`m-*`) attaches directly to an `<s-*>` or `<p-*>`.
 - **Module Is a Membrane:** `<m-*>` is the atomic decomposition floor. There are no sub-module tiers and no finer decomposition inside `m-*`; internal structure belongs to source code, not to the graph.
 - **Vertical-Only Parents:** The `parents:` linking hierarchy is strictly directed upward (`M -> SS/S/P`, `SS -> S/P`, `S -> P`). Horizontal links between siblings (`P -> P`, `S -> S`, `M -> M`) are forbidden.
-- **Cross-System & Cross-Project Seams:** Interactions between peer nodes or independent projects must never use `parents:` links. They are expressed strictly via shared symbol references within `<codemap>` and cross-referenced statement FQIDs in requirements.
+- **Cross-System & Cross-Project Seams:** Interactions between peer nodes or independent projects must never use `parents:` links. They are expressed strictly via shared symbol references within `<codemap>` and cross-referenced FQIDs in statement text.
 
 ---
 
@@ -71,15 +71,15 @@ parents: @<path>[, @<path>]
 
 ---
 
-## 4. Field Definitions & Boundaries
+## 4. Architectural Node Fields
 
-- `<purpose>` describes why the node exists in direct text.
-- `<scope>` groups named statements under `<include>` and `<exclude>`.
-- `<principles>` contains stable design decisions.
-- `<technology>` records project platform and framework choices.
-- `<requirements>` defines behavior and invariants.
-- `<contract>` groups module statements under `<inputs>`, `<outputs>` and `<side-effects>`. Use `<side-effects><none /></side-effects>` for no side effects.
-- `<codemap>` projects implementation symbols and their relations in CDATA.
+All four architectural tiers share the same fields.
+
+- `<purpose>` explains why the node exists in direct text.
+- `<statements>` holds one flat list of named statements. Each child expresses one proposition in direct text.
+- Optional `<codemap>` projects implementation symbols and their relations in CDATA.
+
+Statements may describe principles, scope boundaries, responsibilities, requirements, technology choices, constraints, invariants, public interfaces, inputs, outputs, side effects or other architectural decisions. Express the meaning in the statement itself, including any exclusions. Do not group statements by category.
 
 ## 5. Statement Grammar & Addressing
 
@@ -88,32 +88,22 @@ Agents may freely create, edit, restructure or remove codemap content.
 
 Use lowercase kebab-case for XML names and file stems. The root tag equals the filename without `.xml`. Keep the tier prefix on node IDs.
 
-Name each statement after its proposition. Its container determines the type. Omit type prefixes and serial numbers. Statement names must be unique across the entire node, including all groups. Reordering statements preserves their IDs. Keep IDs stable when rewording the same proposition.
+Name each statement after its proposition. Omit type prefixes and serial numbers. Names must be unique within the node. Keep IDs stable when reordering or rewording the same propositions.
 
-A fully qualified identifier (FQID) has the form `node-id.statement-id`. For example, `m-payment.idempotent-retry` addresses a requirement in `m-payment.xml`.
+A fully qualified identifier (FQID) has the form `node-id.statement-id`. For example, `m-payment.idempotent-retry` addresses a statement in `m-payment.xml`.
 
 ```xml
 <!-- parents: @.frostline/graph/ss-billing.xml -->
 <m-payment>
   <purpose>Capture payments.</purpose>
-  <scope>
-    <include><capture>Submit payments to the acquirer.</capture></include>
-    <exclude><refunds>Reverse settled payments.</refunds></exclude>
-  </scope>
-  <requirements>
+  <statements>
+    <capture>Submit payments to the acquirer.</capture>
+    <refunds>Refunds are outside this module's scope.</refunds>
     <idempotent-retry>Repeated keys return the cached receipt.</idempotent-retry>
-  </requirements>
-  <contract>
-    <inputs>
-      <request-headers><![CDATA[Headers: Map<string, string>.]]></request-headers>
-    </inputs>
-    <outputs>
-      <receipt>Return the transaction ID and status.</receipt>
-    </outputs>
-    <side-effects>
-      <gateway-request>Send the capture request to the gateway.</gateway-request>
-    </side-effects>
-  </contract>
+    <request-headers><![CDATA[Accept headers as Map<string, string>.]]></request-headers>
+    <receipt>Return the transaction ID and status.</receipt>
+    <gateway-request>Send the capture request to the gateway.</gateway-request>
+  </statements>
 </m-payment>
 ```
 

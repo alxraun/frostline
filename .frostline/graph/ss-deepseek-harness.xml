@@ -5,25 +5,15 @@
     Expose FLI Core and the canonical skill inside DeepSeek Harness (DSH) as a thin Cordis plugin with DSH-native observation, delivery, lifecycle, skills, and UX.
   </purpose>
 
-  <scope>
-    <include>
-      <adapter-layout>Physical owner: `integrations/deepseek-harness`.</adapter-layout>
-      <observation-surface>Runtime observation surface: successful DSH native `read` results plus deterministic bash read classification through the shared `packages/read-classifier`, via the typed `tools/post-execute` boundary.</observation-surface>
-      <skill-registration>Skill registration through native `ctx.skills`; lifecycle identity/reset through reliable DSH Agent/session events.</skill-registration>
-      <core-transport>Core transport: observed file path -> canonical `fli ancestors`.</core-transport>
-    </include>
-    <exclude>
-      <core-semantics>FLI declaration parsing, selector Resolution, graph-boundary inference, graph Discovery, DSH-owned FLI semantics.</core-semantics>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <adapter-layout>Physical owner: `integrations/deepseek-harness`.</adapter-layout>
+    <observation-surface>Runtime observation surface: successful DSH native `read` results plus deterministic bash read classification through the shared `packages/read-classifier`, via the typed `tools/post-execute` boundary.</observation-surface>
+    <skill-registration>Skill registration through native `ctx.skills`; lifecycle identity/reset through reliable DSH Agent/session events.</skill-registration>
+    <core-transport>Core transport: observed file path -> canonical `fli ancestors`.</core-transport>
+    <core-semantics>This adapter excludes FLI declaration parsing, selector Resolution, graph-boundary inference, graph Discovery, and DSH-owned FLI semantics.</core-semantics>
     <harness-parity>Functional parity with other supported harnesses; DSH differences are transport, observation, and presentation only.</harness-parity>
     <observation-priority>Observation priority: exact DSH native `read` fact first, deterministic shared-classifier bash reads second, unsupported or ambiguous observation never guessed; the DSH tool name `read` is not a FLI Core command.</observation-priority>
     <typed-extensions>Direct typed DSH extension points over compatibility-hook emulation.</typed-extensions>
-  </principles>
-
-  <requirements>
     <unsupported-tools>`grep`, `glob`, `pwsh`, search/snippet/editor tools are not FLI read events. A `bash` result becomes read observations only when the shared classifier (`packages/read-classifier`) deterministically reports read paths; classifier failures and pathless or ambiguous commands produce no observation and no guessing. A relative classified path without a reliable absolute agent cwd is safely skipped.</unsupported-tools>
     <accepted-reads>A successful native `read` becomes a FLI observation only after an unmodified accepted model-visible result exposes canonical `value.path`; failed/blocked/replaced/malformed reads or missing paths produce no observation and no guessing.</accepted-reads>
     <relative-paths>Reliable DSH `cwd` may resolve a relative transport path but never defines the FLI semantic boundary.</relative-paths>
@@ -31,7 +21,7 @@
     <observation-failure>Core observation failure cannot replace or reject the original DSH tool result.</observation-failure>
     <lifecycle-reset>Startup|clear resets session; resume preserves; durable `compaction/end` resets context; lifecycle events contribute no FLI semantic system prompt.</lifecycle-reset>
     <canonical-skill>The canonical FLI skill (`frostline-graph`) is registered through `ctx.skills`; its frontmatter description remains routing authority. Project-local skills (`.agents/skills/`) are not bundle surface.</canonical-skill>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[

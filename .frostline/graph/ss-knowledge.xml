@@ -5,45 +5,36 @@
     Define the FLI knowledge model: architectural contract nodes, tier decomposition, statement ownership, and verification linkage.
   </purpose>
 
-  <scope>
-    <include>
-      <tier-model>Tier model P/S/SS/M and Verification plane V.</tier-model>
-      <catalog-layout>Node identity, canonical `.frostline/graph/` catalog layout, role-to-parent mapping.</catalog-layout>
-      <statement-ownership>Statement ownership and inheritance-without-duplication rules.</statement-ownership>
-    </include>
-    <exclude>
-      <runtime-mechanics>Runtime graph mechanics (owned by ss-runtime).</runtime-mechanics>
-      <authoring-guidance>Authoring procedure guidance (owned by the frostline-graph skill; project-local authoring skills live in `.agents/skills/`).</authoring-guidance>
-    </exclude>
-  </scope>
-
-  <principles>
+  <statements>
+    <tier-model>Tier model P/S/SS/M and Verification plane V.</tier-model>
+    <catalog-layout>Node identity, canonical `.frostline/graph/` catalog layout, role-to-parent mapping.</catalog-layout>
+    <statement-ownership>Statement ownership and inheritance-without-duplication rules.</statement-ownership>
+    <runtime-mechanics>The knowledge model excludes runtime graph mechanics, which are owned by ss-runtime.</runtime-mechanics>
+    <authoring-guidance>The knowledge model excludes authoring procedure guidance owned by the frostline-graph skill; project-local authoring skills live in `.agents/skills/`.</authoring-guidance>
     <node-identity>Every graph node is exactly one XML file; the root tag equals the node's unique lowercase kebab-case identifier and filename stem.</node-identity>
     <fixed-tiers>Tiers are fixed and typed: Project, System, Subsystem, Module, Verification; no emergent ontology levels.</fixed-tiers>
     <hierarchy-direction>Hierarchy direction: M -> SS -> S -> P; the verification plane mirrors architecture (v-m/v-ss/v-s/v-p).</hierarchy-direction>
     <source-evidence>Implementation source layout, imports, calls, and dependencies are evidence and navigation, never parent authority.</source-evidence>
     <multiple-parents>Multiple parents only when the child genuinely belongs to multiple superior nodes.</multiple-parents>
-  </principles>
-
-  <requirements>
     <role-mapping>Role mapping: implementation source (`src/`) parents point at `m-*`; test suites (`tests/`) parents point at `v-*`; verification nodes parent their verified target node; architectural nodes parent their superior node.</role-mapping>
-    <tier-fields>Tier field matrix is authoritative: Project = purpose, scope, principles, technology, codemap; System/Subsystem = purpose, scope, principles, requirements, codemap; Module = purpose, scope, requirements, contract, codemap; Verification = command, test-files, scenarios.</tier-fields>
-    <exclusive-fields>`&lt;technology&gt;` is Project-tier only; `&lt;contract&gt;` is Module-tier only.</exclusive-fields>
+    <tier-fields>Every architectural tier uses the same fields. Each node has a purpose, one flat list of statements and an optional codemap.</tier-fields>
+    <exclusive-fields>Only verification nodes use command, test-files and scenarios.</exclusive-fields>
     <verification-parent>Verification nodes parent exactly one verified architectural node of the matching tier and never another verification node.</verification-parent>
     <statement-approval>Agents must not create new statements without user approval.</statement-approval>
-    <atomic-statements>One statement carries one proposition, anchored at the highest applicable abstraction level; duplicate propositions across nodes or fields are forbidden.</atomic-statements>
+    <atomic-statements>One statement carries one proposition, anchored at the highest applicable abstraction level; duplicate propositions across nodes or statements are forbidden.</atomic-statements>
     <scenario-targets>Every `&lt;scenario-name&gt;` carries a mandatory `target` attribute referencing a tested statement FQID; multiple scenarios may target one statement.</scenario-targets>
     <codemap-projection>The codemap is a symbolic projection only: code identifiers and relation operators, no natural-language prose; a parent's codemap covers boundaries, interfaces, and inter-relations of all child siblings at its resolution level.</codemap-projection>
     <codemap-maintenance>Agents may freely create, change or remove codemap content. Keep it aligned with current source symbols and architectural relations.</codemap-maintenance>
     <contract-authority>When implementation conflicts with a contract, the contract wins unless intent is explicitly changed; material intent ambiguity is surfaced, never derived from implementation alone.</contract-authority>
     <catalog-convention>`.frostline/graph/` (default, configurable) is the canonical catalog layout: architectural nodes (P/S/SS/M) and verification nodes (v-*) live side by side under `graph/`; the layout is convention, not semantic authority; membership is graph/declarations, not path location.</catalog-convention>
-  </requirements>
+  </statements>
 
   <codemap>
 <![CDATA[
 * `.frostline/graph/*.xml` -> `parseXml` -> `validateKnowledge` -> `KnowledgeValidation`
 * `knowledgeTiers` -> `tierPatterns` -> `tierOf`
-* `tierFields` : `Project` -> `technology` + `codemap` | `Module` -> `contract`
+* `tierFields` : `Project` | `System` | `Subsystem` | `Module` -> `purpose` + `statements` + `codemap` | `Verification` -> `command` + `test-files` + `scenarios`
+* `validateField` -> `validateStatements`
 * `namePattern` + `typePrefix` -> `isStatementId` -> `validateStatements`
 * `validateScenario` -> `scenario.target` -> `isFqid` : `node-id` + `.` + `statement-id`
 * `validateCodemap` -> CDATA only

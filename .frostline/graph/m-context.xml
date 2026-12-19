@@ -5,18 +5,11 @@
     Turn semantic ancestors of actual reads into one ordered agent-facing context document and deliver it per scope.
   </purpose>
 
-  <scope>
-    <include>
-      <ordered-ancestry>Ordered ancestry from narrow implementation toward broader architectural meaning.</ordered-ancestry>
-      <delivery-tracking>Delivery: scope-keyed cross-event suppression and reset operations.</delivery-tracking>
-    </include>
-    <exclude>
-      <speculative-relevance>Speculative relevance, task invention, replacement of the read file.</speculative-relevance>
-      <cross-session-deduplication>Cross-event/session dedup outside Delivery; hidden-context reconstruction.</cross-session-deduplication>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <ordered-ancestry>Ordered ancestry from narrow implementation toward broader architectural meaning.</ordered-ancestry>
+    <delivery-tracking>Delivery: scope-keyed cross-event suppression and reset operations.</delivery-tracking>
+    <speculative-relevance>Context delivery excludes speculative relevance, task invention, and replacement of the read file.</speculative-relevance>
+    <cross-session-deduplication>Context delivery excludes cross-event/session deduplication outside Delivery and hidden-context reconstruction.</cross-session-deduplication>
     <semantic-ancestors>Only resolved semantic ancestors are injected; actual-read files are excluded from injected ancestors.</semantic-ancestors>
     <multi-read-union>Multi-read produces the union of ancestors, deduplicated, ancestor-first; a canonical ancestor appears at most once per read group per project-qualified identity.</multi-read-union>
     <strict-utf8>Ancestor content is strict UTF-8: an invalid byte sequence is a diagnostic plus branch exclusion, never replacement-character corruption; valid UTF-8 including BOM is preserved; a CDATA terminator is split safely without semantic loss.</strict-utf8>
@@ -25,21 +18,12 @@
     <context-envelope>The envelope is `&lt;frostline-context&gt;` with project-relative path-derived kebab-case entries; a normalization collision adds an identity suffix; each closing tag identifies its document.</context-envelope>
     <context-size>There is no FLI semantic budget or silent context pruning.</context-size>
     <delivery-scope>Delivery dedup requires a reliable opaque `DeliveryScope`; reset context/session clears suppression without touching semantic truth.</delivery-scope>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <read-paths>Observed read paths within a read group.</read-paths>
-      <scope-id>Delivery scope identifier and reset operations.</scope-id>
-    </inputs>
-    <outputs>
-      <context-documents>`ContextDocument[]` and rendered context string for non-empty newly delivered sets.</context-documents>
-      <empty-result>No output for empty or already-delivered context.</empty-result>
-    </outputs>
-    <side-effects>
-      <delivery-history>Persists disposable delivery state under `defaultCacheDirectory`.</delivery-history>
-    </side-effects>
-  </contract>
+    <read-paths>Takes observed read paths within a read group as input.</read-paths>
+    <scope-id>Takes the delivery scope identifier and reset operations as input.</scope-id>
+    <context-documents>Produces `ContextDocument[]` and a rendered context string for non-empty newly delivered sets.</context-documents>
+    <empty-result>Produces no output for empty or already-delivered context.</empty-result>
+    <delivery-history>Persists disposable delivery state under `defaultCacheDirectory`.</delivery-history>
+  </statements>
 
   <codemap>
 <![CDATA[

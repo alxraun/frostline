@@ -5,33 +5,17 @@
     Implement the ZCode adapter dispatch: native read extraction, read classification transport, notices, and lifecycle resets.
   </purpose>
 
-  <scope>
-    <include>
-      <hook-events>Hook events: SessionStart, PostToolUse (Read, Bash).</hook-events>
-    </include>
-    <exclude>
-      <core-semantics>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</core-semantics>
-    </exclude>
-  </scope>
-
-  <requirements>
+  <statements>
+    <hook-events>Hook events: SessionStart, PostToolUse (Read, Bash).</hook-events>
+    <core-semantics>The hook excludes graph, knowledge schema, Resolution, root detection, cache, and ontology implementation.</core-semantics>
     <read-observations>`post_tool_use` extracts the exact native `Read` `file_path` only when absolute (`native_read_paths`) and maps `Bash` commands through the shared classifier (`classified_read_paths` -> `read_classifier::classify_reads` -> `resolve_read`); unsupported tools fail closed with a diagnostic.</read-observations>
     <delivery-notices>`post_tool_use` resolves the diagnostics mode and prefixes delivery and diagnostic notices onto the injected `additionalContext`.</delivery-notices>
     <session-reset>`session_start` maps the SessionStart source to `reset_session` | `reset_context` | preserve and emits a lifecycle-only status; `context_id` == `__main__`.</session-reset>
     <operational-failures>Operational failures write a stderr diagnostic and exit 1; `run_core` terminates a timed-out Core process group before the hook deadline.</operational-failures>
-  </requirements>
-
-  <contract>
-    <inputs>
-      <hook-input>ZCode hook stdin JSON: `session_id`, `cwd`, `hook_event_name`, `source`, `tool_name`, `tool_input`.</hook-input>
-    </inputs>
-    <outputs>
-      <hook-output>`HookOutput` JSON on stdout: `hookSpecificOutput.additionalContext`.</hook-output>
-    </outputs>
-    <side-effects>
-      <delivery-state>Updates bundled Core delivery state for the session context.</delivery-state>
-    </side-effects>
-  </contract>
+    <hook-input>Receives ZCode hook stdin JSON (`session_id`, `cwd`, `hook_event_name`, `source`, `tool_name`, `tool_input`) as input.</hook-input>
+    <hook-output>Produces `HookOutput` JSON on stdout with `hookSpecificOutput.additionalContext`.</hook-output>
+    <delivery-state>Updates bundled Core delivery state for the session context.</delivery-state>
+  </statements>
 
   <codemap>
 <![CDATA[
