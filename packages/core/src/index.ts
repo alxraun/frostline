@@ -1,6 +1,6 @@
-// parents: @.frostline/graph/s-core.xml
+// parents: @.frostline/graph/m-core-api.xml
 
 export * from "./types.ts";
 export { renderContext } from "./runtime/context.ts";
 export { Frostline } from "./product.ts";
-export { subjectFields, validateKnowledge } from "./knowledge/schema.ts";
+export { tierFields, validateKnowledge } from "./knowledge/schema.ts";

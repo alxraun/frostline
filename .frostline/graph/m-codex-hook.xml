@@ -1,35 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/ss-codex.xml -->
-<M-CODEX-HOOK>
-  <Purpose>
+<m-codex-hook>
+  <purpose>
     Implement the Codex adapter dispatch: read classification transport, notices, and lifecycle resets.
-  </Purpose>
+  </purpose>
 
-  <Scope>
-    <SCP-IN-001>Hook events: session_start, post_tool_use, post_compact.</SCP-IN-001>
-    <SCP-OUT-001>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</SCP-OUT-001>
-  </Scope>
+  <scope>
+    <include>
+      <hook-events>Hook events: session_start, post_tool_use, post_compact.</hook-events>
+    </include>
+    <exclude>
+      <core-semantics>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</core-semantics>
+    </exclude>
+  </scope>
 
-  <Requirements>
-    <REQ-001>`post_tool_use` maps shared-classifier read paths (`read_classifier::classify_reads`) to the bundled Core ancestor-context transport; relative reads resolve against the hook input `cwd` (`resolve_read`).</REQ-001>
-    <REQ-002>`post_tool_use` resolves the diagnostics mode and emits delivery and diagnostics messages through `systemMessage`.</REQ-002>
-    <REQ-003>`session_start` resolves the diagnostics mode and resets session state; `context_id` == `session_id + agent_id`; `post_compact` resets context.</REQ-003>
-    <REQ-004>The hook receives `FLI_DIAGNOSTICS` from the Codex process environment.</REQ-004>
-  </Requirements>
+  <requirements>
+    <shell-observations>`post_tool_use` maps shared-classifier read paths (`read_classifier::classify_reads`) to the bundled Core ancestor-context transport; relative reads resolve against the hook input `cwd` (`resolve_read`).</shell-observations>
+    <delivery-notices>`post_tool_use` resolves the diagnostics mode and emits delivery and diagnostics messages through `systemMessage`.</delivery-notices>
+    <session-reset>`session_start` resolves the diagnostics mode and resets session state; `context_id` == `session_id + agent_id`; `post_compact` resets context.</session-reset>
+    <diagnostics-mode>The hook receives `FLI_DIAGNOSTICS` from the Codex process environment.</diagnostics-mode>
+  </requirements>
 
-  <Contract>
-    <Inputs>
-      <IN-001>`HookInput` JSON on stdin: event name, session identity, tool input.</IN-001>
-    </Inputs>
-    <Outputs>
-      <OUT-001>`HookOutput`: additionalContext, systemMessage, exit status.</OUT-001>
-    </Outputs>
-    <SideEffects>
-      <EFF-001>Updates bundled Core delivery state for the session context.</EFF-001>
-    </SideEffects>
-  </Contract>
+  <contract>
+    <inputs>
+      <hook-input>`HookInput` JSON on stdin: event name, session identity, tool input.</hook-input>
+    </inputs>
+    <outputs>
+      <hook-output>`HookOutput`: additionalContext, systemMessage, exit status.</hook-output>
+    </outputs>
+    <side-effects>
+      <delivery-state>Updates bundled Core delivery state for the session context.</delivery-state>
+    </side-effects>
+  </contract>
 
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `main` -> `run` -> `HookOutput`
 * `post_tool_use` -> `codex_shell_command.parse_shell_script` -> `classify_reads` + `resolve_read` -> `is_inside_own_installation` == `true` => skip
@@ -41,5 +45,5 @@
 * `run_core` -> `terminate_process` on timeout
 * `context_id` -> `MAIN_CONTEXT` | `HookInput.agent_id`
 ]]>
-  </Codemap>
-</M-CODEX-HOOK>
+  </codemap>
+</m-codex-hook>

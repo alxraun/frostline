@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/s-core.xml -->
-<V-S-CORE>
-  <Command>deno test --allow-all tests/core/cli.test.ts tests/core/failure.test.ts</Command>
+<v-s-core>
+  <command>deno test --allow-all tests/core/s-core.test.ts</command>
 
-  <TestFiles>
-    <File>tests/core/s-core.test.ts</File>
-  </TestFiles>
+  <test-files>
+    <file>tests/core/s-core.test.ts</file>
+  </test-files>
 
-  <Scenarios>
-    <SCN-001 target="S-CORE.REQ-003">`fli ancestors FILE` and `fli graph FILE|DIR` work as canonical CLI; no `fli read` alias exists.</SCN-001>
-    <SCN-002 target="S-CORE.REQ-005">removing or corrupting derived state yields a clean rebuild and reinjection without semantic change.</SCN-002>
-  </Scenarios>
-</V-S-CORE>
+  <scenarios>
+    <cli-commands target="s-core.cli-commands">`fli ancestors FILE` and `fli graph FILE|DIR` work as canonical CLI; no `fli read` alias exists.</cli-commands>
+    <disposable-state target="s-core.state-independence">removing or corrupting derived state yields a clean rebuild and reinjection without semantic change.</disposable-state>
+  </scenarios>
+</v-s-core>

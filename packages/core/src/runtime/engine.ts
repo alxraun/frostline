@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/ss-runtime.xml
+// parents: @.frostline/graph/m-core-api.xml
 
 import * as fs from "node:fs";
 import * as path from "node:path";

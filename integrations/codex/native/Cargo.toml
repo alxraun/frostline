@@ -1,4 +1,4 @@
-# parents: @.frostline/graph/v-m-codex-hook.xml
+# parents: @.frostline/graph/m-codex-hook.xml
 
 [package]
 name = "frostline-codex"

@@ -5,7 +5,7 @@ import * as path from "node:path";
 import { assertEquals } from "./assert.ts";
 import {
   isFqid,
-  statementPrefixes,
+  parseXml,
   tierFields,
   tierOf,
   validateKnowledge,
@@ -25,111 +25,135 @@ function doc(name: string): string {
 const projectNode = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   "<!-- parents: @.frostline/none.xml -->",
-  "<P-DEMO>",
-  "  <Purpose>Demo project.</Purpose>",
-  "  <Scope>",
-  "    <SCP-IN-001>In.</SCP-IN-001>",
-  "    <SCP-OUT-001>Out.</SCP-OUT-001>",
-  "  </Scope>",
-  "  <Principles>",
-  "    <PRIN-001>One.</PRIN-001>",
-  "  </Principles>",
-  "  <Technology>",
-  "    <TECH-001>TypeScript.</TECH-001>",
-  "  </Technology>",
-  "  <Codemap>",
+  "<p-demo>",
+  "  <purpose>Demo project.</purpose>",
+  "  <scope>",
+  "    <include><lookup>In.</lookup></include>",
+  "    <exclude><search>Out.</search></exclude>",
+  "  </scope>",
+  "  <principles>",
+  "    <determinism>One.</determinism>",
+  "  </principles>",
+  "  <technology>",
+  "    <typescript>TypeScript.</typescript>",
+  "  </technology>",
+  "  <codemap>",
   "<![CDATA[",
   "* `a` -> `b`",
   "]]>",
-  "  </Codemap>",
-  "</P-DEMO>",
+  "  </codemap>",
+  "</p-demo>",
 ].join("\n");
 
 const moduleNode = [
   "<!-- parents: @.frostline/ss-demo.xml -->",
-  "<M-DEMO>",
-  "  <Purpose>Demo module.</Purpose>",
-  "  <Scope>",
-  "    <SCP-IN-001>In.</SCP-IN-001>",
-  "  </Scope>",
-  "  <Requirements>",
-  "    <REQ-001>One.</REQ-001>",
-  "    <REQ-002>Two.</REQ-002>",
-  "  </Requirements>",
-  "  <Contract>",
-  "    <Inputs>",
-  "      <IN-001>Input.</IN-001>",
-  "    </Inputs>",
-  "    <Outputs>",
-  "      <OUT-001>Output.</OUT-001>",
-  "    </Outputs>",
-  "    <SideEffects>",
-  "      <None />",
-  "    </SideEffects>",
-  "  </Contract>",
-  "  <Codemap>",
+  "<m-demo>",
+  "  <purpose>Demo module.</purpose>",
+  "  <scope>",
+  "    <include><lookup>In.</lookup></include>",
+  "  </scope>",
+  "  <requirements>",
+  "    <literal-lookup>Resolve literal paths.</literal-lookup>",
+  "    <nearest-match>Choose the nearest match.</nearest-match>",
+  "  </requirements>",
+  "  <contract>",
+  "    <inputs>",
+  "      <source-path>Input.</source-path>",
+  "    </inputs>",
+  "    <outputs>",
+  "      <result>Output.</result>",
+  "    </outputs>",
+  "    <side-effects>",
+  "      <none />",
+  "    </side-effects>",
+  "  </contract>",
+  "  <codemap>",
   "<![CDATA[",
   "* `x` -> `y`",
   "]]>",
-  "  </Codemap>",
-  "</M-DEMO>",
+  "  </codemap>",
+  "</m-demo>",
 ].join("\n");
 
 const verificationNode = [
   "<!-- parents: @.frostline/m-demo.xml -->",
-  "<V-M-DEMO>",
-  "  <Command>deno test --allow-all tests/core/m-demo.test.ts</Command>",
-  "  <TestFiles>",
-  "    <File>tests/core/m-demo.test.ts</File>",
-  "  </TestFiles>",
-  "  <Scenarios>",
-  '    <SCN-001 target="M-DEMO.REQ-001">one holds.</SCN-001>',
-  "  </Scenarios>",
-  "</V-M-DEMO>",
+  "<v-m-demo>",
+  "  <command>deno test --allow-all tests/core/m-demo.test.ts</command>",
+  "  <test-files>",
+  "    <file>tests/core/m-demo.test.ts</file>",
+  "  </test-files>",
+  "  <scenarios>",
+  '    <literal-path target="m-demo.literal-lookup">A literal path resolves.</literal-path>',
+  "  </scenarios>",
+  "</v-m-demo>",
 ].join("\n");
 
 Deno.test("tier field matrix is the canonical knowledge contract", () => {
   assertEquals(tierFields.project, [
-    "Purpose",
-    "Scope",
-    "Principles",
-    "Technology",
-    "Codemap",
+    "purpose",
+    "scope",
+    "principles",
+    "technology",
+    "codemap",
   ]);
   assertEquals(tierFields.system, tierFields.subsystem);
   assertEquals(tierFields.system, [
-    "Purpose",
-    "Scope",
-    "Principles",
-    "Requirements",
-    "Codemap",
+    "purpose",
+    "scope",
+    "principles",
+    "requirements",
+    "codemap",
   ]);
   assertEquals(tierFields.module, [
-    "Purpose",
-    "Scope",
-    "Requirements",
-    "Contract",
-    "Codemap",
+    "purpose",
+    "scope",
+    "requirements",
+    "contract",
+    "codemap",
   ]);
   assertEquals(tierFields.verification, [
-    "Command",
-    "TestFiles",
-    "Scenarios",
+    "command",
+    "test-files",
+    "scenarios",
   ]);
 });
 
-Deno.test("statement prefix registry is closed", () => {
-  assertEquals([...statementPrefixes], [
-    "SCP-IN",
-    "SCP-OUT",
-    "PRIN",
-    "TECH",
-    "REQ",
-    "IN",
-    "OUT",
-    "EFF",
-    "SCN",
-  ]);
+Deno.test("names are unique across the node and independent of order", () => {
+  for (
+    const id of [
+      "source-path",
+      "req-cache",
+      "prin-cache",
+      "cache--key",
+      "Cache",
+      "cache-",
+      "req-001",
+      "req001",
+    ]
+  ) {
+    assertEquals(
+      validateKnowledge(moduleNode.replaceAll("literal-lookup", id)).valid,
+      false,
+    );
+  }
+  assertEquals(
+    validateKnowledge(moduleNode.replaceAll("literal-lookup", "z-last")).valid,
+    true,
+  );
+  assertEquals(
+    validateKnowledge(moduleNode.replaceAll("include", "outside")).valid,
+    false,
+  );
+  assertEquals(
+    validateKnowledge(
+      moduleNode.replace("<none />", "<none /><write>Writes.</write>"),
+    ).valid,
+    false,
+  );
+  assertEquals(
+    validateKnowledge(moduleNode.replaceAll("m-demo", "M-DEMO")).valid,
+    false,
+  );
 });
 
 Deno.test("schema accepts canonical nodes of each tier", () => {
@@ -139,99 +163,117 @@ Deno.test("schema accepts canonical nodes of each tier", () => {
   }
 });
 
-Deno.test("schema accepts EFF side effects and validates FQID form", () => {
+Deno.test("schema accepts named side effects and validates FQID form", () => {
   const withEffects = moduleNode.replace(
-    "      <None />",
-    "      <EFF-001>Writes cache.</EFF-001>",
+    "      <none />",
+    "      <cache-write>Writes cache.</cache-write>",
   );
   assertEquals(validateKnowledge(withEffects).valid, true);
-  assertEquals(isFqid("M-DEMO.REQ-001"), true);
-  assertEquals(isFqid("M-DEMO"), false);
-  assertEquals(isFqid("M-DEMO."), false);
-  assertEquals(isFqid("unknown.REQ-001"), false);
-  assertEquals(isFqid("M-DEMO.REQ-12"), false);
+  assertEquals(isFqid("m-demo.literal-lookup"), true);
+  assertEquals(isFqid("m-demo"), false);
+  assertEquals(isFqid("m-demo."), false);
+  assertEquals(isFqid("unknown.literal-lookup"), false);
+  for (
+    const address of [
+      "m-demo.REQ-12",
+      "m-demo.req-001",
+      "m-demo.req001",
+      "m-demo.req-cache",
+      "m-demo.foo.bar",
+      "M-DEMO.lookup",
+      "m--demo.lookup",
+    ]
+  ) {
+    assertEquals(isFqid(address), false);
+  }
 });
 
 for (
   const [name, transform] of [
-    ["unknown root tier", () => projectNode.replace("P-DEMO", "X-DEMO")],
+    ["unknown root tier", () => projectNode.replaceAll("p-demo", "x-demo")],
     [
       "field outside the tier matrix",
       () =>
         moduleNode.replace(
-          "<M-DEMO>",
-          "<M-DEMO>\n  <Technology>\n    <TECH-001>x</TECH-001>\n  </Technology>",
+          "<m-demo>",
+          "<m-demo>\n  <technology>\n    <typescript>x</typescript>\n  </technology>",
         ),
     ],
     [
       "unknown field",
-      () => moduleNode.replace("<M-DEMO>", "<M-DEMO>\n  <Roadmap>x</Roadmap>"),
+      () => moduleNode.replace("<m-demo>", "<m-demo>\n  <Roadmap>x</Roadmap>"),
     ],
     [
       "duplicate field",
-      () => moduleNode.replace("<M-DEMO>", "<M-DEMO>\n  <Purpose>x</Purpose>"),
+      () => moduleNode.replace("<m-demo>", "<m-demo>\n  <purpose>x</purpose>"),
     ],
     [
-      "unregistered statement prefix",
+      "uppercase statement",
       () =>
         moduleNode.replace(
-          "<REQ-001>One.</REQ-001>",
+          "<literal-lookup>Resolve literal paths.</literal-lookup>",
           "<ROADMAP-001>One.</ROADMAP-001>",
         ),
     ],
     [
-      "non-three-digit statement number",
-      () =>
-        moduleNode.replace("<REQ-001>One.</REQ-001>", "<REQ-12>One.</REQ-12>"),
-    ],
-    [
-      "broken incremental numbering",
+      "legacy statement number",
       () =>
         moduleNode.replace(
-          "<REQ-001>One.</REQ-001>",
-          "<REQ-002>One.</REQ-002>",
+          "<literal-lookup>Resolve literal paths.</literal-lookup>",
+          "<REQ-12>One.</REQ-12>",
         ),
     ],
     [
-      "Purpose with child elements",
+      "duplicate statement name",
       () =>
         moduleNode.replace(
-          "<Purpose>Demo module.</Purpose>",
-          "<Purpose>Demo <b>module</b>.</Purpose>",
+          "<literal-lookup>Resolve literal paths.</literal-lookup>",
+          "<nearest-match>One.</nearest-match>",
         ),
     ],
     [
-      "empty Purpose",
+      "purpose with child elements",
       () =>
         moduleNode.replace(
-          "<Purpose>Demo module.</Purpose>",
-          "<Purpose>  </Purpose>",
+          "<purpose>Demo module.</purpose>",
+          "<purpose>Demo <b>module</b>.</purpose>",
         ),
     ],
     [
-      "Codemap without CDATA",
+      "empty purpose",
+      () =>
+        moduleNode.replace(
+          "<purpose>Demo module.</purpose>",
+          "<purpose>  </purpose>",
+        ),
+    ],
+    [
+      "codemap without CDATA",
       () => moduleNode.replace("<![CDATA[\n* `x` -> `y`\n]]>", "* `x` -> `y`"),
     ],
     [
-      "Codemap content outside CDATA",
+      "codemap content outside CDATA",
       () =>
         moduleNode.replace(
-          "  <Codemap>\n<![CDATA[",
-          "  <Codemap>\n    prose\n<![CDATA[",
+          "  <codemap>\n<![CDATA[",
+          "  <codemap>\n    prose\n<![CDATA[",
         ),
     ],
     [
-      "SCN without target",
-      () => verificationNode.replace(' target="M-DEMO.REQ-001"', ""),
+      "scenario without target",
+      () => verificationNode.replace(' target="m-demo.literal-lookup"', ""),
     ],
     [
-      "SCN target not an FQID",
+      "scenario target not an FQID",
       () =>
-        verificationNode.replace('target="M-DEMO.REQ-001"', 'target="M-DEMO"'),
+        verificationNode.replace(
+          'target="m-demo.literal-lookup"',
+          'target="m-demo"',
+        ),
     ],
     [
-      "SideEffects without None or EFF",
-      () => moduleNode.replace("      <None />", "      <File>x</File>"),
+      "side-effects without a marker or statement",
+      () => moduleNode.replace("      <none />", "      "),
     ],
   ] as const
 ) {
@@ -241,7 +283,7 @@ for (
   });
 }
 
-// REQ-012 dogfooding: the repository's own docs are a live knowledge graph.
+// ss-validation.repository-graph: the repository's own docs are a live knowledge graph.
 
 function docsFiles(): string[] {
   return fs.readdirSync(docsRoot).filter((value) => value.endsWith(".xml"))
@@ -259,8 +301,9 @@ interface DocNode {
 }
 
 function docNode(name: string, content: string): DocNode {
-  const id = name.replace(/\.xml$/, "").toUpperCase();
-  const parsed = parse(readLeadingArea(path.join(docsRoot, name)), name);
+  const document = parseXml(content);
+  const id = document.tag;
+  const parsed = parse(name, content);
   assertEquals(parsed.diagnostics, []);
   const parents = parsed.declarations.flatMap((declaration) =>
     declaration.selectors.map((selector) => selector.raw.slice(1))
@@ -268,20 +311,25 @@ function docNode(name: string, content: string): DocNode {
   const statements = new Set<string>();
   const files: string[] = [];
   const targets: string[] = [];
-  for (
-    const match of content.matchAll(
-      /<((?:SCP-IN|SCP-OUT|PRIN|TECH|REQ|IN|OUT|EFF|SCN)-\d{3})[ />]/g,
-    )
-  ) {
-    statements.add(match[1]);
-    if (match[1].startsWith("SCN-")) {
-      const tag = content.slice(match.index);
-      const target = /target="([^"]+)"/.exec(tag)?.[1];
-      if (target !== undefined) targets.push(target);
+  for (const field of document.children) {
+    if (field.tag === "test-files") {
+      files.push(...field.children.map((file) => file.text.trim()));
+    } else if (field.tag === "scenarios") {
+      for (const scenario of field.children) {
+        targets.push(scenario.attributes.get("target") ?? "");
+      }
+    } else if (field.tag !== "purpose" && field.tag !== "codemap") {
+      const groups = field.tag === "scope" || field.tag === "contract"
+        ? field.children
+        : [field];
+      for (const group of groups) {
+        for (const statement of group.children) {
+          if (group.tag !== "side-effects" || statement.tag !== "none") {
+            statements.add(statement.tag);
+          }
+        }
+      }
     }
-  }
-  for (const match of content.matchAll(/<File>([^<]+)<\/File>/g)) {
-    files.push(match[1].trim());
   }
   return { name, id, tier: tierOf(id), parents, statements, files, targets };
 }
@@ -299,10 +347,8 @@ Deno.test("every docs knowledge node satisfies the canonical schema", () => {
   assertEquals(invalid, []);
 });
 
-Deno.test("node ID equals the uppercased file stem", () => {
-  const mismatched = nodes.filter((node) =>
-    node.name !== node.id.toLowerCase() + ".xml"
-  );
+Deno.test("node ID equals the file stem", () => {
+  const mismatched = nodes.filter((node) => node.name !== node.id + ".xml");
   assertEquals(mismatched.map((node) => node.name), []);
 });
 
@@ -326,8 +372,7 @@ Deno.test("the docs graph is a DAG with tier order M -> SS -> S -> P", () => {
     const node = nodes.find((value) => value.id === id);
     if (node !== undefined) {
       for (const parent of node.parents) {
-        const parentId = path.basename(parent).replace(/\.xml$/, "")
-          .toUpperCase();
+        const parentId = path.basename(parent).replace(/\.xml$/, "");
         visit(parentId);
       }
     }
@@ -338,9 +383,11 @@ Deno.test("the docs graph is a DAG with tier order M -> SS -> S -> P", () => {
 
   const violations: string[] = [];
   for (const node of nodes) {
+    if (node.tier === "verification" && node.parents.length !== 1) {
+      violations.push(`${node.name} must verify exactly one node`);
+    }
     for (const parent of node.parents) {
-      const parentId = path.basename(parent).replace(/\.xml$/, "")
-        .toUpperCase();
+      const parentId = path.basename(parent).replace(/\.xml$/, "");
       const parentNode = nodes.find((value) => value.id === parentId);
       if (parentNode === undefined) {
         violations.push(`${node.name} -> missing ${parent}`);
@@ -350,8 +397,12 @@ Deno.test("the docs graph is a DAG with tier order M -> SS -> S -> P", () => {
         ? rank[tierOf(node.id.slice(2)) ?? ""]
         : rank[node.tier ?? ""];
       const parentRank = rank[parentNode.tier ?? ""];
-      if (childRank === undefined || parentRank === undefined) continue;
-      if (childRank > parentRank) {
+      if (
+        childRank === undefined || parentRank === undefined ||
+        (node.tier === "verification"
+          ? childRank !== parentRank
+          : childRank >= parentRank)
+      ) {
         violations.push(
           `${node.name} -> ${parentNode.name} inverts tier order`,
         );
@@ -371,7 +422,10 @@ Deno.test("role mapping holds for declared parents", async () => {
     if (!/\.(ts|rs|sh|md|json|toml|yml|yaml)$/.test(file)) continue;
     const absolute = path.join(root, file);
     if (!fs.existsSync(absolute)) continue;
-    const parsed = parse(readLeadingArea(absolute), file);
+    const parsed = parse(
+      file,
+      readLeadingArea(absolute),
+    );
     assertEquals(parsed.diagnostics, []);
     const parents = parsed.declarations.flatMap((declaration) =>
       declaration.selectors.map((selector) => selector.raw.slice(1))
@@ -382,12 +436,12 @@ Deno.test("role mapping holds for declared parents", async () => {
       );
       const tier = tierOf(parentNode?.id ?? "");
       if (
-        file.startsWith("packages/") ||
+        (file.startsWith("packages/") && !file.includes("/tests/")) ||
         file.startsWith("integrations/codex/native/src/")
       ) {
         if (tier !== "module") violations.push(`${file} -> ${parent} (not M)`);
       } else if (
-        file.startsWith("tests/") ||
+        file.split("/").includes("tests") ||
         file.startsWith("packages/workflows/prompts/")
       ) {
         if (tier !== "verification") {
@@ -425,7 +479,7 @@ Deno.test("every scenario target FQID resolves to an existing statement", () => 
   assertEquals(unresolved, []);
 });
 
-Deno.test("every verification TestFiles entry exists", () => {
+Deno.test("every verification test-files entry exists", () => {
   const missing: string[] = [];
   for (const node of nodes) {
     for (const file of node.files) {

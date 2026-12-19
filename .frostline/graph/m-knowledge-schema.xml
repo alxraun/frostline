@@ -1,45 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/ss-knowledge.xml -->
-<M-KNOWLEDGE-SCHEMA>
-  <Purpose>
-    Mechanically validate FLI knowledge nodes: tier matrix conformance, statement grammar, numbering, and FQID addressing.
-  </Purpose>
+<m-knowledge-schema>
+  <purpose>
+    Mechanically validate FLI knowledge nodes: tier matrix conformance, statement grammar, node-wide uniqueness, and FQID addressing.
+  </purpose>
 
-  <Scope>
-    <SCP-IN-001>Validation of XML node content against the tier/statement schema.</SCP-IN-001>
-    <SCP-OUT-001>Graph semantics, delivery, harness behavior.</SCP-OUT-001>
-  </Scope>
+  <scope>
+    <include>
+      <schema-validation>Validation of XML node content against the tier/statement schema.</schema-validation>
+    </include>
+    <exclude>
+      <runtime-behavior>Graph semantics, delivery, harness behavior.</runtime-behavior>
+    </exclude>
+  </scope>
 
-  <Requirements>
-    <REQ-001>Root tag must match the node ID pattern of a known tier (`P-*`, `S-*`, `SS-*`, `M-*`, `V-*`).</REQ-001>
-    <REQ-002>Container fields must be within the tier's allowed field set; unknown fields are diagnosed.</REQ-002>
-    <REQ-003>Statement prefixes are closed: SCP-IN, SCP-OUT, PRIN, TECH, REQ, IN, OUT, EFF, SCN; unregistered prefixes are diagnosed.</REQ-003>
-    <REQ-004>Statement numbers are three-digit and incremental within their container; `Purpose` is direct text; absent side effects use `&lt;SideEffects&gt;&lt;None /&gt;&lt;/SideEffects&gt;`.</REQ-004>
-    <REQ-005>Every scenario's `target` attribute must resolve to a valid FQID form `NODE-ID.STATEMENT-ID`.</REQ-005>
-    <REQ-006>Codemap must be wrapped in CDATA; content is restricted to identifiers and relation operators.</REQ-006>
-  </Requirements>
+  <requirements>
+    <node-identity>Root tag must match the node ID pattern of a known tier (`p-*`, `s-*`, `ss-*`, `m-*`, `v-*`).</node-identity>
+    <tier-fields>Container fields must be within the tier's allowed field set; unknown fields are diagnosed.</tier-fields>
+    <statement-names>Statement IDs use lowercase kebab-case without type prefixes and are unique across the node.</statement-names>
+    <statement-structure>Containers determine statement types. Scope groups statements under include and exclude. `purpose` is direct text; absent side effects use `&lt;side-effects&gt;&lt;none /&gt;&lt;/side-effects&gt;`.</statement-structure>
+    <scenario-targets>Every scenario's `target` attribute must resolve to a valid FQID form `node-id.statement-id`.</scenario-targets>
+    <codemap-format>The codemap must be wrapped in CDATA; content is restricted to identifiers and relation operators.</codemap-format>
+  </requirements>
 
-  <Contract>
-    <Inputs>
-      <IN-001>Knowledge file content as strict UTF-8 text.</IN-001>
-    </Inputs>
-    <Outputs>
-      <OUT-001>`KnowledgeValidation` with valid flag and error list.</OUT-001>
-    </Outputs>
-    <SideEffects>
-      <None />
-    </SideEffects>
-  </Contract>
+  <contract>
+    <inputs>
+      <knowledge-text>Knowledge file content as strict UTF-8 text.</knowledge-text>
+    </inputs>
+    <outputs>
+      <validation-result>`KnowledgeValidation` with valid flag and error list.</validation-result>
+    </outputs>
+    <side-effects>
+      <none />
+    </side-effects>
+  </contract>
 
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `validateKnowledge` -> `parseXml` -> `parseElement` -> `parseAttributes` -> `validateField` -> `KnowledgeValidation`
 * `tierPatterns` -> `tierOf` -> `tierFields` == `allowedFields`
-* `statementPrefixes` + `statementPattern` -> `validateStatements` : `NNN` incremental
-* `isFqid` : `NODE-ID` + `.` + `STATEMENT-ID` -> `SCN.target`
+* `namePattern` + `typePrefix` -> `isStatementId` -> `validateStatements`
+* `isFqid` : `node-id` + `.` + `statement-id` -> `scenario.target`
 * `validateCodemap` -> CDATA + identifier charset
-* `isStructuralGroup` -> `structuralGroups`
+* `validateField` -> `validateStatements`
 * `decodeEntities` -> `parseAttributes` -> `Element.attributes`
 ]]>
-  </Codemap>
-</M-KNOWLEDGE-SCHEMA>
+  </codemap>
+</m-knowledge-schema>

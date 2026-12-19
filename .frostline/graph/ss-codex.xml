@@ -1,33 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/s-integration.xml -->
-<SS-CODEX>
-  <Purpose>
+<ss-codex>
+  <purpose>
     Expose FLI Core and the canonical skill inside OpenAI Codex through its native hooks, lifecycle, and context surfaces.
-  </Purpose>
+  </purpose>
 
-  <Scope>
-    <SCP-IN-001>Physical owner: `integrations/codex`; synchronous successful Bash `PostToolUse` read trigger.</SCP-IN-001>
-    <SCP-IN-002>Context delivery via native `additionalContext`; diagnostics via `systemMessage`; lifecycle via SessionStart + PostCompact.</SCP-IN-002>
-    <SCP-IN-003>Skill delivery: plugin `skills/` catalog from canonical `packages/skills`.</SCP-IN-003>
-    <SCP-OUT-001>FLI declaration parsing, selector Resolution, graph-boundary inference, ontology semantics.</SCP-OUT-001>
-  </Scope>
+  <scope>
+    <include>
+      <adapter-layout>Physical owner: `integrations/codex`; synchronous successful Bash `PostToolUse` read trigger.</adapter-layout>
+      <context-transport>Context delivery via native `additionalContext`; diagnostics via `systemMessage`; lifecycle via SessionStart + PostCompact.</context-transport>
+      <skill-delivery>Skill delivery: plugin `skills/` catalog from canonical `packages/skills`.</skill-delivery>
+    </include>
+    <exclude>
+      <core-semantics>FLI declaration parsing, selector Resolution, graph-boundary inference, ontology semantics.</core-semantics>
+    </exclude>
+  </scope>
 
-  <Principles>
-    <PRIN-001>The adapter remains thin regardless of implementation language.</PRIN-001>
-    <PRIN-002>Shell read classification is a local Rust/native exception because the authoritative upstream implementation is Rust; classification is consumed from the shared `packages/read-classifier` and owns read classification only.</PRIN-002>
-    <PRIN-003>Canonical skill remains harness-independent; Codex receives package-time exact copies.</PRIN-003>
-  </Principles>
+  <principles>
+    <thin-adapter>The adapter remains thin regardless of implementation language.</thin-adapter>
+    <shared-classifier>Shell read classification is a local Rust/native exception because the authoritative upstream implementation is Rust; classification is consumed from the shared `packages/read-classifier` and owns read classification only.</shared-classifier>
+    <canonical-skill>Canonical skill remains harness-independent; Codex receives package-time exact copies.</canonical-skill>
+  </principles>
 
-  <Requirements>
-    <REQ-001>Only classifier-confirmed reliable reads become Core file observations; reads inside the plugin's own installation subtree are internal and never FLI events.</REQ-001>
-    <REQ-002>Pinned wire contract: shell `PostToolUse` `tool_input` is exactly `{"command": "..."}` and hook input carries the session `cwd`; a relative read resolves against that cwd — no suffix/unique-candidate heuristics; absolute reads pass through unchanged.</REQ-002>
-    <REQ-003>DeliveryScope == `session_id + (agent_id | __main__)`; `PostCompact` resets matching context; SessionStart startup|clear resets session, resume preserves, compact resets main context.</REQ-003>
-    <REQ-004>SessionStart performs reset/preserve plus a concise FLI-active status only; no FLI semantic `additionalContext`; FLI guidance routes through the native skill catalog.</REQ-004>
-    <REQ-005>Core subprocess exceeding the adapter's bounded budget is terminated with a user-visible internal diagnostic before the harness hook deadline.</REQ-005>
-    <REQ-006>Installation triggers no automatic Initialization and no Audit schedule; the package is self-contained for the supported runtime.</REQ-006>
-  </Requirements>
+  <requirements>
+    <confirmed-reads>Only classifier-confirmed reliable reads become Core file observations; reads inside the plugin's own installation subtree are internal and never FLI events.</confirmed-reads>
+    <shell-protocol>Pinned wire contract: shell `PostToolUse` `tool_input` is exactly `{"command": "..."}` and hook input carries the session `cwd`; a relative read resolves against that cwd — no suffix/unique-candidate heuristics; absolute reads pass through unchanged.</shell-protocol>
+    <delivery-scope>DeliveryScope == `session_id + (agent_id | __main__)`; `PostCompact` resets matching context; SessionStart startup|clear resets session, resume preserves, compact resets main context.</delivery-scope>
+    <session-reset>SessionStart performs reset/preserve plus a concise FLI-active status only; no FLI semantic `additionalContext`; FLI guidance routes through the native skill catalog.</session-reset>
+    <core-timeout>Core subprocess exceeding the adapter's bounded budget is terminated with a user-visible internal diagnostic before the harness hook deadline.</core-timeout>
+    <installation>Installation triggers no automatic Initialization and no Audit schedule; the package is self-contained for the supported runtime.</installation>
+  </requirements>
 
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `main` -> `run` -> `HookOutput`
 * `post_tool_use` | `session_start` | `post_compact`
@@ -37,5 +41,5 @@
 * `delivery_message` + `diagnostics_message` + `format_warnings` -> `system_message` + `additional_context`
 * `packages/skills/frostline-graph` -> `skills/`
 ]]>
-  </Codemap>
-</SS-CODEX>
+  </codemap>
+</ss-codex>

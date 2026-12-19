@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/ss-runtime.xml
+// parents: @.frostline/graph/m-core-api.xml
 
 import { Engine } from "./runtime/engine.ts";
 import { renderContext } from "./runtime/context.ts";

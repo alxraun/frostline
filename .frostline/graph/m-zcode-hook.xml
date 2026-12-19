@@ -1,35 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/ss-zcode.xml -->
-<M-ZCODE-HOOK>
-  <Purpose>
+<m-zcode-hook>
+  <purpose>
     Implement the ZCode adapter dispatch: native read extraction, read classification transport, notices, and lifecycle resets.
-  </Purpose>
+  </purpose>
 
-  <Scope>
-    <SCP-IN-001>Hook events: SessionStart, PostToolUse (Read, Bash).</SCP-IN-001>
-    <SCP-OUT-001>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</SCP-OUT-001>
-  </Scope>
+  <scope>
+    <include>
+      <hook-events>Hook events: SessionStart, PostToolUse (Read, Bash).</hook-events>
+    </include>
+    <exclude>
+      <core-semantics>Graph, knowledge schema, Resolution, root detection, cache, ontology implementation.</core-semantics>
+    </exclude>
+  </scope>
 
-  <Requirements>
-    <REQ-001>`post_tool_use` extracts the exact native `Read` `file_path` only when absolute (`native_read_paths`) and maps `Bash` commands through the shared classifier (`classified_read_paths` -> `read_classifier::classify_reads` -> `resolve_read`); unsupported tools fail closed with a diagnostic.</REQ-001>
-    <REQ-002>`post_tool_use` resolves the diagnostics mode and prefixes delivery and diagnostic notices onto the injected `additionalContext`.</REQ-002>
-    <REQ-003>`session_start` maps the SessionStart source to `reset_session` | `reset_context` | preserve and emits a lifecycle-only status; `context_id` == `__main__`.</REQ-003>
-    <REQ-004>Operational failures write a stderr diagnostic and exit 1; `run_core` terminates a timed-out Core process group before the hook deadline.</REQ-004>
-  </Requirements>
+  <requirements>
+    <read-observations>`post_tool_use` extracts the exact native `Read` `file_path` only when absolute (`native_read_paths`) and maps `Bash` commands through the shared classifier (`classified_read_paths` -> `read_classifier::classify_reads` -> `resolve_read`); unsupported tools fail closed with a diagnostic.</read-observations>
+    <delivery-notices>`post_tool_use` resolves the diagnostics mode and prefixes delivery and diagnostic notices onto the injected `additionalContext`.</delivery-notices>
+    <session-reset>`session_start` maps the SessionStart source to `reset_session` | `reset_context` | preserve and emits a lifecycle-only status; `context_id` == `__main__`.</session-reset>
+    <operational-failures>Operational failures write a stderr diagnostic and exit 1; `run_core` terminates a timed-out Core process group before the hook deadline.</operational-failures>
+  </requirements>
 
-  <Contract>
-    <Inputs>
-      <IN-001>ZCode hook stdin JSON: `session_id`, `cwd`, `hook_event_name`, `source`, `tool_name`, `tool_input`.</IN-001>
-    </Inputs>
-    <Outputs>
-      <OUT-001>`HookOutput` JSON on stdout: `hookSpecificOutput.additionalContext`.</OUT-001>
-    </Outputs>
-    <SideEffects>
-      <EFF-001>Updates bundled Core delivery state for the session context.</EFF-001>
-    </SideEffects>
-  </Contract>
+  <contract>
+    <inputs>
+      <hook-input>ZCode hook stdin JSON: `session_id`, `cwd`, `hook_event_name`, `source`, `tool_name`, `tool_input`.</hook-input>
+    </inputs>
+    <outputs>
+      <hook-output>`HookOutput` JSON on stdout: `hookSpecificOutput.additionalContext`.</hook-output>
+    </outputs>
+    <side-effects>
+      <delivery-state>Updates bundled Core delivery state for the session context.</delivery-state>
+    </side-effects>
+  </contract>
 
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `main` -> `stdin.read_to_string` -> `serde_json::from_str::<HookInput>` -> `dispatch` -> `stdout` | `stderr` + `exit(1)`
 * `dispatch` -> `session_start` | `post_tool_use`
@@ -39,5 +43,5 @@
 * `session_start` -> `reset_session` | `reset_context` -> `output("SessionStart")`
 * `context_id` == `__main__`
 ]]>
-</Codemap>
-</M-ZCODE-HOOK>
+</codemap>
+</m-zcode-hook>

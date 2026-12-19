@@ -1,32 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/p-frostline.xml -->
-<S-ENGINEERING>
-  <Purpose>
+<s-engineering>
+  <purpose>
     Keep the FLI product understandable, cohesive, reproducible, and verifiable: repository organization, testing, validation, and distribution.
-  </Purpose>
+  </purpose>
 
-  <Scope>
-    <SCP-IN-001>Repository cleanliness and physical organization contract.</SCP-IN-001>
-    <SCP-IN-002>Centralized mechanically executable verification system.</SCP-IN-002>
-    <SCP-IN-003>Release-confidence validation process and release gates.</SCP-IN-003>
-    <SCP-IN-004>Reproducible package composition and installation.</SCP-IN-004>
-    <SCP-OUT-001>Runtime or knowledge-model semantics.</SCP-OUT-001>
-  </Scope>
+  <scope>
+    <include>
+      <repository-layout>Repository cleanliness and physical organization contract.</repository-layout>
+      <verification>Centralized mechanically executable verification system.</verification>
+      <release-gates>Release-confidence validation process and release gates.</release-gates>
+      <distribution>Reproducible package composition and installation.</distribution>
+    </include>
+    <exclude>
+      <runtime-semantics>Runtime or knowledge-model semantics.</runtime-semantics>
+    </exclude>
+  </scope>
 
-  <Principles>
-    <PRIN-001>Every persistent file has one obvious owner/place; physical organization expresses implementation responsibility, not semantic ontology.</PRIN-001>
-    <PRIN-002>Observable invariant/user path over implementation-mirroring test volume; mechanical architecture enforcement over prose-only rules.</PRIN-002>
-    <PRIN-003>Clean project stays unchanged; ambiguous evidence fails closed.</PRIN-003>
-    <PRIN-004>Installation unity is not component coupling; component-specific tooling stays with its owner.</PRIN-004>
-  </Principles>
+  <principles>
+    <physical-ownership>Every persistent file has one obvious owner/place; physical organization expresses implementation responsibility, not semantic ontology.</physical-ownership>
+    <observable-invariants>Observable invariant/user path over implementation-mirroring test volume; mechanical architecture enforcement over prose-only rules.</observable-invariants>
+    <clean-project>Clean project stays unchanged; ambiguous evidence fails closed.</clean-project>
+    <component-isolation>Installation unity is not component coupling; component-specific tooling stays with its owner.</component-isolation>
+  </principles>
 
-  <Requirements>
-    <REQ-001>Successful build/test without intentional product mutation leaves a clean repository status; program execution leaves no unmanaged persistent traces.</REQ-001>
-    <REQ-002>The canonical skill lives once in `packages/skills`; integrations package/register it without semantic copies. Project-local skills live in `.agents/skills/` and are never distributed.</REQ-002>
-    <REQ-003>Checkout-identical builds produce equal normalized content manifests; incidental timestamps/filesystem metadata are not content identity.</REQ-003>
-  </Requirements>
+  <requirements>
+    <clean-build>Successful build/test without intentional product mutation leaves a clean repository status; program execution leaves no unmanaged persistent traces.</clean-build>
+    <skill-ownership>The canonical skill lives once in `packages/skills`; integrations package/register it without semantic copies. Project-local skills live in `.agents/skills/` and are never distributed.</skill-ownership>
+    <reproducible-builds>Checkout-identical builds produce equal normalized content manifests; incidental timestamps/filesystem metadata are not content identity.</reproducible-builds>
+  </requirements>
 
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `packages/core` + `packages/read-classifier` + `packages/skills` + `integrations/codex` + `integrations/deepseek-harness` + `integrations/zcode` + `tests/` + `scripts/` + `.frostline/`
 * `scripts/test.sh` -> `cargo test` + `deno test`
@@ -37,5 +41,5 @@
 * `scripts/install-dev.sh` -> `fli` + native plugin registration
 * `scripts/release.sh` -> `scripts/package.sh` -> `scripts/verify.sh` -> tag + attach
 ]]>
-  </Codemap>
-</S-ENGINEERING>
+  </codemap>
+</s-engineering>

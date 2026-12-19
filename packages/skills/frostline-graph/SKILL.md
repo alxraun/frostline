@@ -21,27 +21,27 @@ Frostline (FLI) is an architectural knowledge graph connecting project intent to
 
 ## 2. Tier Matrix & Decomposition Topology
 
-Every graph node is an individual XML file; the root tag matches the node's unique identifier. Architectural nodes (`P-*`, `S-*`, `SS-*`, `M-*`) live in `.frostline/graph/`.
+Every graph node is an individual XML file; the root tag matches the node's unique identifier. Architectural nodes (`p-*`, `s-*`, `ss-*`, `m-*`) live in `.frostline/graph/`.
 
 ### 2.1. Tier Matrix
 
 | Tier             | Root Tag | Scope & Scale                                                  | Allowed Fields (Strict Closed Set)                                    |
 | ---------------- | -------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Project**      | `<P-*>`  | Global intent, deliverable unit, platform & macro-layout.      | `<Purpose>`, `<Scope>`, `<Principles>`, `<Technology>`, `<Codemap>`   |
-| **System**       | `<S-*>`  | Autonomous domain, major service, or system protocol boundary. | `<Purpose>`, `<Scope>`, `<Principles>`, `<Requirements>`, `<Codemap>` |
-| **Subsystem**    | `<SS-*>` | Functional cluster of modules, pipeline orchestration.         | `<Purpose>`, `<Scope>`, `<Principles>`, `<Requirements>`, `<Codemap>` |
-| **Module**       | `<M-*>`  | Atomic implementation component: interface contract and logic. | `<Purpose>`, `<Scope>`, `<Requirements>`, `<Contract>`, `<Codemap>`   |
+| **Project**      | `<p-*>`  | Global intent, deliverable unit, platform & macro-layout.      | `<purpose>`, `<scope>`, `<principles>`, `<technology>`, `<codemap>`   |
+| **System**       | `<s-*>`  | Autonomous domain, major service, or system protocol boundary. | `<purpose>`, `<scope>`, `<principles>`, `<requirements>`, `<codemap>` |
+| **Subsystem**    | `<ss-*>` | Functional cluster of modules, pipeline orchestration.         | `<purpose>`, `<scope>`, `<principles>`, `<requirements>`, `<codemap>` |
+| **Module**       | `<m-*>`  | Atomic implementation component: interface contract and logic. | `<purpose>`, `<scope>`, `<requirements>`, `<contract>`, `<codemap>`   |
 
-The verification plane (`<V-*>`) is specified by the project-local `frostline-verification` skill (`.agents/skills/`); verification nodes live in `.frostline/graph/` side by side with architectural nodes.
+The verification plane (`<v-*>`) is specified by the project-local `frostline-verification` skill (`.agents/skills/`); verification nodes live in `.frostline/graph/` side by side with architectural nodes.
 
 ### 2.2. Topology & Hierarchy Normatives
 
-- **Project Boundary Definition:** One `<P-*>` node corresponds to exactly one independently deliverable or releasable unit (e.g., an application, package, or tool with its own versioning, metadata, or lifecycle). A Git repository is not inherently a project.
-- **Multi-Project Roots:** A single `.frostline/` catalog may contain multiple independent `<P-*>` root nodes.
-- **Tier Collapse (Direct Attachment):** An intermediate tier (`SS-*` or `S-*`) is introduced **only** if the grouping holds its own distinct domain invariants, policies, or contracts. In the absence of intermediate invariants, a child module (`M-*`) attaches directly to an `<S-*>` or `<P-*>`.
-- **Module Is a Membrane:** `<M-*>` is the atomic decomposition floor. There are no sub-module tiers and no finer decomposition inside `M-*`; internal structure belongs to source code, not to the graph.
+- **Project Boundary Definition:** One `<p-*>` node corresponds to exactly one independently deliverable or releasable unit (e.g., an application, package, or tool with its own versioning, metadata, or lifecycle). A Git repository is not inherently a project.
+- **Multi-Project Roots:** A single `.frostline/` catalog may contain multiple independent `<p-*>` root nodes.
+- **Tier Collapse (Direct Attachment):** An intermediate tier (`ss-*` or `s-*`) is introduced **only** if the grouping holds its own distinct domain invariants, policies, or contracts. In the absence of intermediate invariants, a child module (`m-*`) attaches directly to an `<s-*>` or `<p-*>`.
+- **Module Is a Membrane:** `<m-*>` is the atomic decomposition floor. There are no sub-module tiers and no finer decomposition inside `m-*`; internal structure belongs to source code, not to the graph.
 - **Vertical-Only Parents:** The `parents:` linking hierarchy is strictly directed upward (`M -> SS/S/P`, `SS -> S/P`, `S -> P`). Horizontal links between siblings (`P -> P`, `S -> S`, `M -> M`) are forbidden.
-- **Cross-System & Cross-Project Seams:** Interactions between peer nodes or independent projects must never use `parents:` links. They are expressed strictly via shared symbol references within `<Codemap>` and cross-referenced statement FQIDs in requirements.
+- **Cross-System & Cross-Project Seams:** Interactions between peer nodes or independent projects must never use `parents:` links. They are expressed strictly via shared symbol references within `<codemap>` and cross-referenced statement FQIDs in requirements.
 
 ---
 
@@ -64,83 +64,71 @@ parents: @<path>[, @<path>]
 
 | File Role                             | Target Parent Node                                 |
 | ------------------------------------- | -------------------------------------------------- |
-| Implementation Source (`src/`)        | `<M-*>` (Implementation Module)                    |
-| Test Suites (`tests/`)                | `<V-*>` (Verification Node)                        |
-| Verification Node (`.frostline/graph/`) | Verified Target Node (`M-*`, `SS-*`, `S-*`, `P-*`) |
+| Implementation Source (`src/`)        | `<m-*>` (Implementation Module)                    |
+| Test Suites (`tests/`)                | `<v-*>` (Verification Node)                        |
+| Verification Node (`.frostline/graph/`) | Verified Target Node (`m-*`, `ss-*`, `s-*`, `p-*`) |
 | Architectural Node (`.frostline/graph/...`) | Superior Graph Node (`M -> SS/S/P`, `SS -> S/P`, `S -> P`) |
 
 ---
 
 ## 4. Field Definitions & Boundaries
 
-Each field serves strictly one architectural purpose:
-
-- **`<Purpose>`:** Defines why the node exists in the architecture (direct text).
-- **`<Scope>`:** Operational boundaries with explicit separation of included responsibilities (`<SCP-IN-NNN>`) and excluded responsibilities (`<SCP-OUT-NNN>`).
-- **`<Principles>`:** Stable design heuristics and invariants governing technical decisions (`<PRIN-NNN>`).
-- **`<Technology>`:** Physical platform foundation: runtime constraints, libraries, and frameworks (`<TECH-NNN>`). Allowed in `<P-*>` only.
-- **`<Requirements>`:** Normative behavioral rules, algorithmic logic, and domain invariants (`<REQ-NNN>`).
-- **`<Contract>`:** Public interface specifications: inputs (`<IN-NNN>`), outputs (`<OUT-NNN>`), and side effects (`<EFF-NNN>`). Allowed in `<M-*>` only.
-- **`<Codemap>`:** Symbolic projection of the node onto implementation symbols, data flows, and structural relationships (`<![CDATA[ ... ]]>`).
-
----
+- `<purpose>` describes why the node exists in direct text.
+- `<scope>` groups named statements under `<include>` and `<exclude>`.
+- `<principles>` contains stable design decisions.
+- `<technology>` records project platform and framework choices.
+- `<requirements>` defines behavior and invariants.
+- `<contract>` groups module statements under `<inputs>`, `<outputs>` and `<side-effects>`. Use `<side-effects><none /></side-effects>` for no side effects.
+- `<codemap>` projects implementation symbols and their relations in CDATA.
 
 ## 5. Statement Grammar & Addressing
 
-Atomic statements inside container fields use typed tag prefixes and three-digit incremental numbers (`NNN`).
+Agents must not create new statements without user approval.
+Agents may freely create, edit, restructure or remove codemap content.
 
-### 5.1. Statement Prefix Registry
+Use lowercase kebab-case for XML names and file stems. The root tag equals the filename without `.xml`. Keep the tier prefix on node IDs.
 
-| Field                                      | Prefix                | Tag Format                        | Example                                                                                                                       |
-| ------------------------------------------ | --------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `<Purpose>`                                | _(none)_              | _(direct text)_                   | `<Purpose>Processes and records customer payment transactions.</Purpose>`                                                     |
-| `<Scope>`                                  | `SCP-IN`<br>`SCP-OUT` | `<SCP-IN-NNN>`<br>`<SCP-OUT-NNN>` | `<SCP-IN-001>Payment capture via acquirers.</SCP-IN-001>`<br>`<SCP-OUT-001>Card issuance and KYC verification.</SCP-OUT-001>` |
-| `<Principles>`                             | `PRIN`                | `<PRIN-NNN>`                      | `<PRIN-001>Monetary amounts are stored as integer minor units.</PRIN-001>`                                                    |
-| `<Technology>`                             | `TECH`                | `<TECH-NNN>`                      | `<TECH-001>PostgreSQL for ledger state storage.</TECH-001>`                                                                   |
-| `<Requirements>`                           | `REQ`                 | `<REQ-NNN>`                       | `<REQ-001>Duplicate idempotency keys return the cached receipt.</REQ-001>`                                                    |
-| `<Contract>` $\rightarrow$ `<Inputs>`      | `IN`                  | `<IN-NNN>`                        | `<IN-001>Param amount: positive integer.</IN-001>`                                                                            |
-| `<Contract>` $\rightarrow$ `<Outputs>`     | `OUT`                 | `<OUT-NNN>`                       | `<OUT-001>Returns transaction status and receiptId.</OUT-001>`                                                                |
-| `<Contract>` $\rightarrow$ `<SideEffects>` | `EFF`                 | `<EFF-NNN>`                       | `<EFF-001>Outbound HTTP POST call to payment gateway.</EFF-001>`                                                               |
+Name each statement after its proposition. Its container determines the type. Omit type prefixes and serial numbers. Statement names must be unique across the entire node, including all groups. Reordering statements preserves their IDs. Keep IDs stable when rewording the same proposition.
 
-*When side effects are absent, use the explicit marker:*
-```xml
-<SideEffects>
-  <None />
-</SideEffects>
-```
-
-### 5.2. XML Escaping in Signatures
-
-Statement text carrying code signatures with XML-special characters (`<`, `>`, `&`, e.g. generic types `Map<K, V>`) is wrapped in a CDATA section instead of entity escaping — exactly like `<Codemap>`:
+A fully qualified identifier (FQID) has the form `node-id.statement-id`. For example, `m-payment.idempotent-retry` addresses a requirement in `m-payment.xml`.
 
 ```xml
-<IN-002><![CDATA[Param headers: Map<string, string>.]]></IN-002>
+<!-- parents: @.frostline/graph/ss-billing.xml -->
+<m-payment>
+  <purpose>Capture payments.</purpose>
+  <scope>
+    <include><capture>Submit payments to the acquirer.</capture></include>
+    <exclude><refunds>Reverse settled payments.</refunds></exclude>
+  </scope>
+  <requirements>
+    <idempotent-retry>Repeated keys return the cached receipt.</idempotent-retry>
+  </requirements>
+  <contract>
+    <inputs>
+      <request-headers><![CDATA[Headers: Map<string, string>.]]></request-headers>
+    </inputs>
+    <outputs>
+      <receipt>Return the transaction ID and status.</receipt>
+    </outputs>
+    <side-effects>
+      <gateway-request>Send the capture request to the gateway.</gateway-request>
+    </side-effects>
+  </contract>
+</m-payment>
 ```
 
-### 5.3. Addressing Protocol (FQID)
-
-Every statement has a deterministic, globally unique address (Fully Qualified Identifier):
-
-```text
-NODE-ID.STATEMENT-ID
-```
-
-Examples:
-- `P-FLEXVERSE.PRIN-001`
-- `S-BILLING.REQ-004`
-- `SS-PAYMENT-PIPELINE.SCP-OUT-002`
-- `M-PAYMENT-SERVICE.IN-001`
+Use CDATA for signatures containing XML-special characters.
 
 ---
 
 ## 6. Codemap Specification
 
-The `<Codemap>` field is the node's single inventory surface: navigation anchors plus executable pseudocode in one projection. It contains a symbolic projection of the node onto concrete code elements, formatted as a Markdown list wrapped inside a `<![CDATA[ ... ]]>` block.
+The `<codemap>` field is the node's single inventory surface: navigation anchors plus executable pseudocode in one projection. It contains a symbolic projection of the node onto concrete code elements, formatted as a Markdown list wrapped inside a `<![CDATA[ ... ]]>` block.
 
 ### 6.1. Invariants
 
 1. **Symbols Only (No Prose):** Permitted content is strictly implementation code identifiers and relation operators. Natural language sentences, words, and comments are forbidden.
-2. **Absolute Ban on FQIDs:** FQIDs (`NODE-ID.STATEMENT-ID`) belong exclusively to text fields and must never appear inside `<Codemap>`. Codemap belongs strictly to source code symbols.
+2. **Absolute Ban on FQIDs:** FQIDs (`node-id.statement-id`) belong exclusively to text fields and must never appear inside `<codemap>`. Codemap belongs strictly to source code symbols.
 3. **Operator-Based Semantics:** State transitions, conditions, and dynamic semantics must be expressed strictly via relational and logical operators (e.g., `cond => state == val`), never descriptive text.
 4. **Allowed Operators:** Strictly restricted to:
    - `->` (Invocation, dispatch, sequential flow)
@@ -155,7 +143,7 @@ The `<Codemap>` field is the node's single inventory surface: navigation anchors
 ### 6.2. Canonical XML Example (Project Tier)
 
 ```xml
-<Codemap>
+<codemap>
 <![CDATA[
 * `apps/api_gateway` -> `services/account` + `services/payment` + `services/settlement`
 
@@ -183,5 +171,5 @@ The `<Codemap>` field is the node's single inventory surface: navigation anchors
 * `SettlementCron.daily_reconcile` -> `GatewayReportParser.fetch_settled` + `LedgerFacade.unsettled_entries`
 * `ReconciliationEngine.match` -> `SettlementBatch.status = Balanced` | `AlertService.notify_finance`
 ]]>
-</Codemap>
+</codemap>
 ```

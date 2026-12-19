@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/ss-knowledge.xml -->
-<V-SS-KNOWLEDGE>
-  <Command>deno test --allow-all tests/core/ss-knowledge.test.ts</Command>
+<v-ss-knowledge>
+  <command>deno test --allow-all tests/core/ss-knowledge.test.ts</command>
 
-  <TestFiles>
-    <File>tests/core/ss-knowledge.test.ts</File>
-  </TestFiles>
+  <test-files>
+    <file>tests/core/ss-knowledge.test.ts</file>
+  </test-files>
 
-  <Scenarios>
-    <SCN-001 target="SS-KNOWLEDGE.REQ-002">the tier field matrix is exposed as the canonical knowledge contract.</SCN-001>
-    <SCN-002 target="SS-KNOWLEDGE.REQ-006">scenario targets address statements by FQID form.</SCN-002>
-  </Scenarios>
-</V-SS-KNOWLEDGE>
+  <scenarios>
+    <tier-matrix target="ss-knowledge.tier-fields">the tier field matrix is exposed as the canonical knowledge contract.</tier-matrix>
+    <scenario-references target="ss-knowledge.scenario-targets">scenario targets address statements by FQID form.</scenario-references>
+  </scenarios>
+</v-ss-knowledge>

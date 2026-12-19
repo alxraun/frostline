@@ -16,8 +16,8 @@ Every structured log line must adhere to the exact format:
 ```
 
 - **`TIME/TICK`:** Absolute temporal anchor — integer tick/frame index (`[154]`) or ISO-8601 timestamp.
-- **`PROJECT-ID`:** Top-level project node ID from the knowledge graph (e.g., `[P-FROSTLINE]`).
-- **`NODE-ID`:** Architectural node ID from the knowledge graph owning the code (e.g., `[M-DSH-PLUGIN]`).
+- **`PROJECT-ID`:** Top-level project node ID from the knowledge graph (e.g., `[p-frostline]`).
+- **`NODE-ID`:** Architectural node ID from the knowledge graph owning the code (e.g., `[m-dsh-plugin]`).
 - **`CALL-SITE`:** Execution location inside code (`[ClassName:MethodName]`).
 - **`LEVEL`:** Severity classification tag: `[DEBUG]`, `[INFO]`, `[WARNING]`, `[ERROR]`.
 - **`EVENT`:** Semantic event identifier describing what occurred (e.g., `core.ancestors.failed`, `delivery.context.skipped`). It is not a rigid enum, but an arbitrary, semantically descriptive dot-notated token used when `CALL-SITE` alone is insufficient to clarify the event.

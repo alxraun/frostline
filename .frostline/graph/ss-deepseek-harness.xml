@@ -1,35 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/s-integration.xml -->
-<SS-DEEPSEEK-HARNESS>
-  <Purpose>
+<ss-deepseek-harness>
+  <purpose>
     Expose FLI Core and the canonical skill inside DeepSeek Harness (DSH) as a thin Cordis plugin with DSH-native observation, delivery, lifecycle, skills, and UX.
-  </Purpose>
+  </purpose>
 
-  <Scope>
-    <SCP-IN-001>Physical owner: `integrations/deepseek-harness`.</SCP-IN-001>
-    <SCP-IN-002>Runtime observation surface: successful DSH native `read` results plus deterministic bash read classification through the shared `packages/read-classifier`, via the typed `tools/post-execute` boundary.</SCP-IN-002>
-    <SCP-IN-003>Skill registration through native `ctx.skills`; lifecycle identity/reset through reliable DSH Agent/session events.</SCP-IN-003>
-    <SCP-IN-004>Core transport: observed file path -> canonical `fli ancestors`.</SCP-IN-004>
-    <SCP-OUT-001>FLI declaration parsing, selector Resolution, graph-boundary inference, graph Discovery, DSH-owned FLI semantics.</SCP-OUT-001>
-  </Scope>
+  <scope>
+    <include>
+      <adapter-layout>Physical owner: `integrations/deepseek-harness`.</adapter-layout>
+      <observation-surface>Runtime observation surface: successful DSH native `read` results plus deterministic bash read classification through the shared `packages/read-classifier`, via the typed `tools/post-execute` boundary.</observation-surface>
+      <skill-registration>Skill registration through native `ctx.skills`; lifecycle identity/reset through reliable DSH Agent/session events.</skill-registration>
+      <core-transport>Core transport: observed file path -> canonical `fli ancestors`.</core-transport>
+    </include>
+    <exclude>
+      <core-semantics>FLI declaration parsing, selector Resolution, graph-boundary inference, graph Discovery, DSH-owned FLI semantics.</core-semantics>
+    </exclude>
+  </scope>
 
-  <Principles>
-    <PRIN-001>Functional parity with other supported harnesses; DSH differences are transport, observation, and presentation only.</PRIN-001>
-    <PRIN-002>Observation priority: exact DSH native `read` fact first, deterministic shared-classifier bash reads second, unsupported or ambiguous observation never guessed; the DSH tool name `read` is not a FLI Core command.</PRIN-002>
-    <PRIN-003>Direct typed DSH extension points over compatibility-hook emulation.</PRIN-003>
-  </Principles>
+  <principles>
+    <harness-parity>Functional parity with other supported harnesses; DSH differences are transport, observation, and presentation only.</harness-parity>
+    <observation-priority>Observation priority: exact DSH native `read` fact first, deterministic shared-classifier bash reads second, unsupported or ambiguous observation never guessed; the DSH tool name `read` is not a FLI Core command.</observation-priority>
+    <typed-extensions>Direct typed DSH extension points over compatibility-hook emulation.</typed-extensions>
+  </principles>
 
-  <Requirements>
-    <REQ-001>`grep`, `glob`, `pwsh`, search/snippet/editor tools are not FLI read events. A `bash` result becomes read observations only when the shared classifier (`packages/read-classifier`) deterministically reports read paths; classifier failures and pathless or ambiguous commands produce no observation and no guessing. A relative classified path without a reliable absolute agent cwd is safely skipped.</REQ-001>
-    <REQ-002>A successful native `read` becomes a FLI observation only after an unmodified accepted model-visible result exposes canonical `value.path`; failed/blocked/replaced/malformed reads or missing paths produce no observation and no guessing.</REQ-002>
-    <REQ-003>Reliable DSH `cwd` may resolve a relative transport path but never defines the FLI semantic boundary.</REQ-003>
-    <REQ-004>Missing reliable Agent/session identity produces no delivery guess and a visible diagnostic.</REQ-004>
-    <REQ-005>Core observation failure cannot replace or reject the original DSH tool result.</REQ-005>
-    <REQ-006>Startup|clear resets session; resume preserves; durable `compaction/end` resets context; lifecycle events contribute no FLI semantic system prompt.</REQ-006>
-    <REQ-007>The canonical FLI skill (`frostline-graph`) is registered through `ctx.skills`; its frontmatter description remains routing authority. Project-local skills (`.agents/skills/`) are not bundle surface.</REQ-007>
-  </Requirements>
+  <requirements>
+    <unsupported-tools>`grep`, `glob`, `pwsh`, search/snippet/editor tools are not FLI read events. A `bash` result becomes read observations only when the shared classifier (`packages/read-classifier`) deterministically reports read paths; classifier failures and pathless or ambiguous commands produce no observation and no guessing. A relative classified path without a reliable absolute agent cwd is safely skipped.</unsupported-tools>
+    <accepted-reads>A successful native `read` becomes a FLI observation only after an unmodified accepted model-visible result exposes canonical `value.path`; failed/blocked/replaced/malformed reads or missing paths produce no observation and no guessing.</accepted-reads>
+    <relative-paths>Reliable DSH `cwd` may resolve a relative transport path but never defines the FLI semantic boundary.</relative-paths>
+    <missing-scope>Missing reliable Agent/session identity produces no delivery guess and a visible diagnostic.</missing-scope>
+    <observation-failure>Core observation failure cannot replace or reject the original DSH tool result.</observation-failure>
+    <lifecycle-reset>Startup|clear resets session; resume preserves; durable `compaction/end` resets context; lifecycle events contribute no FLI semantic system prompt.</lifecycle-reset>
+    <canonical-skill>The canonical FLI skill (`frostline-graph`) is registered through `ctx.skills`; its frontmatter description remains routing authority. Project-local skills (`.agents/skills/`) are not bundle surface.</canonical-skill>
+  </requirements>
 
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `apply` -> `assertHarnessSurface` -> `applyWithRunner` -> `createCoreRunner`
 * `applyWithRunner` -> `DshContext.skills.register` -> `parseSkillDocument` -> `SkillRegistration`
@@ -40,5 +44,5 @@
 * `createCoreRunner` -> `fli ancestors` -> `parseAncestorsOutput` -> `CoreAncestorsOutput`
 * `testedDeepSeekHarnessVersion` -> `Config`
 ]]>
-  </Codemap>
-</SS-DEEPSEEK-HARNESS>
+  </codemap>
+</ss-deepseek-harness>

@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/m-discovery.xml, @.frostline/graph/ss-runtime.xml
+// parents: @.frostline/graph/m-discovery.xml
 
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";

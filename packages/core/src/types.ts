@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/ss-runtime.xml
+// parents: @.frostline/graph/m-core-api.xml
 
 export type DiagnosticKind =
   | "actual-read"

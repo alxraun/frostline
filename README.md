@@ -28,7 +28,15 @@ Project (P)
             └── Source file
 ```
 
-Nodes are XML contracts, stored by default in `.frostline/graph/`.
+Nodes are XML contracts, stored by default in `.frostline/graph/`. The filename stem matches the root tag, for example `m-resolution.xml` and `<m-resolution>`. XML names use lowercase kebab-case.
+
+Each statement has a meaningful name unique within its node. Its enclosing element supplies its type. For example, `m-resolution.literal-selector` addresses the following requirement.
+
+```xml
+<requirements>
+  <literal-selector>A selector starts with @ followed by a literal relative path.</literal-selector>
+</requirements>
+```
 
 **The principle is knowledge inheritance without duplication.** As the graph is traversed upward, detail decreases while architectural scope expands: from an individual module to the project as a whole.
 

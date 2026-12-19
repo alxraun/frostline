@@ -1,4 +1,4 @@
-// parents: @.frostline/graph/ss-runtime.xml, @.frostline/graph/s-core.xml
+// parents: @.frostline/graph/m-core-api.xml
 
 import { Frostline } from "./product.ts";
 

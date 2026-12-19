@@ -16,37 +16,34 @@ export const knowledgeTiers = [
 export type KnowledgeTier = (typeof knowledgeTiers)[number];
 
 export const tierFields: Record<KnowledgeTier, readonly string[]> = {
-  project: ["Purpose", "Scope", "Principles", "Technology", "Codemap"],
-  system: ["Purpose", "Scope", "Principles", "Requirements", "Codemap"],
-  subsystem: ["Purpose", "Scope", "Principles", "Requirements", "Codemap"],
-  module: ["Purpose", "Scope", "Requirements", "Contract", "Codemap"],
-  verification: ["Command", "TestFiles", "Scenarios"],
+  project: ["purpose", "scope", "principles", "technology", "codemap"],
+  system: ["purpose", "scope", "principles", "requirements", "codemap"],
+  subsystem: ["purpose", "scope", "principles", "requirements", "codemap"],
+  module: ["purpose", "scope", "requirements", "contract", "codemap"],
+  verification: ["command", "test-files", "scenarios"],
 };
 
-export const statementPrefixes = [
-  "SCP-IN",
-  "SCP-OUT",
-  "PRIN",
-  "TECH",
-  "REQ",
-  "IN",
-  "OUT",
-  "EFF",
-  "SCN",
-] as const;
-
 const tierPatterns: Array<{ tier: KnowledgeTier; pattern: RegExp }> = [
-  { tier: "verification", pattern: /^V-(?:P|SS|S|M)-[A-Z0-9-]+$/ },
-  { tier: "project", pattern: /^P-[A-Z0-9-]+$/ },
-  { tier: "system", pattern: /^S-[A-Z0-9-]+$/ },
-  { tier: "subsystem", pattern: /^SS-[A-Z0-9-]+$/ },
-  { tier: "module", pattern: /^M-[A-Z0-9-]+$/ },
+  { tier: "verification", pattern: /^v-(?:p|ss|s|m)-/ },
+  { tier: "project", pattern: /^p-/ },
+  { tier: "system", pattern: /^s-/ },
+  { tier: "subsystem", pattern: /^ss-/ },
+  { tier: "module", pattern: /^m-/ },
 ];
 
-const statementPattern = /^([A-Z]+(?:-[A-Z]+)?)-(\d{3})$/;
+const namePattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const typePrefix = /^(?:scp-in|scp-out|prin|tech|req|in|out|eff|scn)(?:-|\d+$)/;
+
+function isStatementId(id: string): boolean {
+  return namePattern.test(id) && !typePrefix.test(id);
+}
 
 export function tierOf(nodeId: string): KnowledgeTier | undefined {
-  return tierPatterns.find((entry) => entry.pattern.test(nodeId))?.tier;
+  for (const { tier, pattern } of tierPatterns) {
+    const prefix = pattern.exec(nodeId);
+    if (prefix && namePattern.test(nodeId.slice(prefix[0].length))) return tier;
+  }
+  return undefined;
 }
 
 interface Element {
@@ -61,7 +58,7 @@ export function validateKnowledge(content: string): KnowledgeValidation {
   const errors: string[] = [];
   let document: Element;
   try {
-    document = parseXml(content, errors);
+    document = parseXml(content);
   } catch (error) {
     return {
       valid: false,
@@ -82,6 +79,7 @@ export function validateKnowledge(content: string): KnowledgeValidation {
   }
 
   const allowed = tier === undefined ? undefined : new Set(tierFields[tier]);
+  const statements = new Set<string>();
   const seen = new Set<string>();
   for (const field of document.children) {
     if (allowed !== undefined && !allowed.has(field.tag)) {
@@ -94,103 +92,96 @@ export function validateKnowledge(content: string): KnowledgeValidation {
       errors.push(`field \`${field.tag}\` appears more than once`);
     }
     seen.add(field.tag);
-    validateField(field, errors);
+    validateField(field, statements, errors);
   }
 
   return { valid: errors.length === 0, errors };
 }
 
-function validateField(field: Element, errors: string[]): void {
-  if (field.tag === "Purpose") {
+function validateField(
+  field: Element,
+  statements: Set<string>,
+  errors: string[],
+): void {
+  if (field.tag === "purpose") {
     if (field.children.length > 0) {
-      errors.push("`Purpose` must be direct text without child elements");
+      errors.push("`purpose` must be direct text without child elements");
     }
     if (field.text.trim().length === 0) {
-      errors.push("`Purpose` must not be empty");
+      errors.push("`purpose` must not be empty");
     }
     return;
   }
-  if (field.tag === "Codemap") {
+  if (field.tag === "codemap") {
     validateCodemap(field, errors);
     return;
   }
-  if (field.tag === "SideEffects") {
-    if (field.children.length === 0) {
-      errors.push("`SideEffects` must contain `<None />` or EFF statements");
-    } else if (
-      field.children.length === 1 &&
-      field.children[0].tag === "None" &&
-      field.children[0].children.length === 0
-    ) {
-      return;
-    } else {
-      validateStatements(field, errors);
-    }
+  if (field.tag === "command") return;
+  const groups = field.tag === "scope"
+    ? ["include", "exclude"]
+    : field.tag === "contract"
+    ? ["inputs", "outputs", "side-effects"]
+    : field.tag === "test-files"
+    ? ["file"]
+    : undefined;
+  if (!groups) {
+    validateStatements(field, statements, errors);
     return;
   }
-  if (field.tag === "Command" || field.tag === "TestFiles") {
-    if (field.tag === "TestFiles") {
-      for (const file of field.children) {
-        if (file.tag !== "File") {
-          errors.push("`TestFiles` accepts only `<File>` entries");
-        }
-      }
-    }
-    return;
+
+  if (field.text.trim() || field.cdata.length || !field.children.length) {
+    errors.push(`Expected child groups in ${field.tag}`);
   }
-  if (field.children.length === 0) {
-    if (field.tag === "TestFiles" || field.tag === "Scenarios") return;
-    if (field.text.trim().length === 0) {
-      errors.push(`field \`${field.tag}\` is empty`);
+  const seen = new Set<string>();
+  for (const group of field.children) {
+    if (!groups.includes(group.tag)) {
+      errors.push(`Unexpected ${group.tag} in ${field.tag}`);
+      continue;
     }
-    return;
+    if (group.tag === "file") {
+      if (group.children.length) errors.push("file must be direct text");
+      continue;
+    }
+    if (seen.has(group.tag)) errors.push(`Duplicate group ${group.tag}`);
+    seen.add(group.tag);
+    validateStatements(group, statements, errors);
   }
-  validateStatements(field, errors);
 }
 
-function validateStatements(container: Element, errors: string[]): void {
-  const expected = new Map<string, number>();
+function validateStatements(
+  container: Element,
+  seen: Set<string>,
+  errors: string[],
+): void {
+  if (
+    container.text.trim() || container.cdata.length ||
+    (!container.children.length && container.tag !== "scenarios")
+  ) {
+    errors.push(`Expected named statements in ${container.tag}`);
+  }
   for (const statement of container.children) {
-    const match = statementPattern.exec(statement.tag);
-    if (match === null) {
-      if (isStructuralGroup(container.tag, statement.tag)) {
-        if (statement.tag !== "None") validateStatements(statement, errors);
-      } else {
-        errors.push(
-          `statement tag \`${statement.tag}\` in \`${container.tag}\` is not ` +
-            "a registered prefix with a three-digit number",
-        );
+    const id = statement.tag;
+    if (container.tag === "side-effects" && id === "none") {
+      if (
+        container.children.length !== 1 || statement.children.length ||
+        statement.text.trim() || statement.cdata.length ||
+        statement.attributes.size
+      ) {
+        errors.push("Use <none /> alone for absent side effects");
       }
       continue;
     }
-    if (!statementPrefixes.includes(match[1] as never)) {
-      errors.push(`unregistered statement prefix \`${match[1]}\``);
+    if (!isStatementId(id)) errors.push(`Invalid statement name: ${id}`);
+    if (seen.has(id)) errors.push(`Duplicate statement: ${id}`);
+    seen.add(id);
+    if (
+      statement.children.length ||
+      !(statement.text + statement.cdata.join("")).trim()
+    ) {
+      errors.push(`Statement ${id} must contain direct text`);
     }
-    const number = Number(match[2]);
-    const next = (expected.get(match[1]) ?? 0) + 1;
-    expected.set(match[1], next);
-    if (number !== next) {
-      errors.push(
-        `statement \`${statement.tag}\` breaks incremental numbering in ` +
-          `\`${container.tag}\`; expected ${String(next).padStart(3, "0")}`,
-      );
-    }
-    if (statement.children.length > 0) {
-      errors.push(`statement \`${statement.tag}\` must be direct text`);
-      continue;
-    }
-    if (statement.tag.startsWith("SCN-")) {
-      validateScenario(statement, errors);
-    }
+    if (container.tag === "scenarios") validateScenario(statement, errors);
   }
-}
-
-const structuralGroups = new Set(["Inputs", "Outputs", "SideEffects", "File"]);
-
-function isStructuralGroup(parentTag: string, tag: string): boolean {
-  if (tag === "File") return parentTag === "TestFiles";
-  if (tag === "None") return parentTag === "SideEffects";
-  return structuralGroups.has(tag);
 }
 
 function validateScenario(statement: Element, errors: string[]): void {
@@ -202,7 +193,7 @@ function validateScenario(statement: Element, errors: string[]): void {
   if (!isFqid(target)) {
     errors.push(
       `\`${statement.tag}\` target \`${target}\` is not a valid FQID ` +
-        "of the form `NODE-ID.STATEMENT-ID`",
+        "of the form `node-id.statement-id`",
     );
   }
 }
@@ -212,32 +203,32 @@ export function isFqid(value: string): boolean {
   if (dot <= 0 || dot === value.length - 1) return false;
   const nodeId = value.slice(0, dot);
   const statementId = value.slice(dot + 1);
-  return tierOf(nodeId) !== undefined && statementPattern.test(statementId);
+  return tierOf(nodeId) !== undefined && isStatementId(statementId);
 }
 
 function validateCodemap(field: Element, errors: string[]): void {
   if (field.cdata.length === 0) {
-    errors.push("`Codemap` must be wrapped in CDATA");
+    errors.push("`codemap` must be wrapped in CDATA");
   }
   if (field.text.trim().length > 0) {
-    errors.push("`Codemap` content must live inside CDATA only");
+    errors.push("`codemap` content must live inside CDATA only");
   }
   for (const section of field.cdata) {
     if (!/^[\w\s`\-+*/.,:;()[\]|&<>=!'"@#]*$/.test(section)) {
       errors.push(
-        "`Codemap` content is restricted to identifiers and relation operators",
+        "`codemap` content is restricted to identifiers and relation operators",
       );
     }
   }
 }
 
-function parseXml(content: string, errors: string[]): Element {
+export function parseXml(content: string): Element {
   const source = content.replace(/^\uFEFF/, "").replace(
     /<\?[\s\S]*?\?>/g,
     (match) => " ".repeat(match.length),
   ).replace(/<!--[\s\S]*?-->/g, (match) => " ".repeat(match.length));
 
-  const root = parseElement(source, 0, errors);
+  const root = parseElement(source, 0);
   if (root === undefined) throw new Error("no root element found");
   const rest = skipWhitespace(source, root.end);
   if (rest < source.length) {
@@ -249,7 +240,6 @@ function parseXml(content: string, errors: string[]): Element {
 function parseElement(
   source: string,
   start: number,
-  errors: string[],
 ): { element: Element; end: number } | undefined {
   const open = source.indexOf("<", start);
   if (open < 0) return undefined;
@@ -289,7 +279,7 @@ function parseElement(
       }
       return { element, end: close + 1 };
     }
-    const child = parseElement(source, next, errors);
+    const child = parseElement(source, next);
     if (child === undefined) throw new Error(`unclosed tag \`${element.tag}\``);
     element.children.push(child.element);
     cursor = child.end;

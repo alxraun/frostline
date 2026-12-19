@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- parents: @.frostline/graph/ss-runtime.xml -->
+<m-core-api>
+  <purpose>Expose the runtime through the Frostline TypeScript API and CLI.</purpose>
+
+  <scope>
+    <include>
+      <package-surface>Package target: packages/core; canonical CLI `fli` and public TypeScript API `Frostline`.</package-surface>
+    </include>
+  </scope>
+
+  <requirements>
+    <typescript-api>Public TypeScript API: `Frostline.ancestors`, `Frostline.graph`, `Frostline.resetContext`, `Frostline.resetSession`; no deprecated read request types.</typescript-api>
+  </requirements>
+
+  <codemap>
+<![CDATA[
+* `cli` -> `Frostline.ancestors` + `Frostline.graph`
+* `Frostline.ancestors` -> `Engine.process`
+* `Frostline.graph` -> `Engine.graph`
+* `Frostline.resetContext` + `Frostline.resetSession` -> `DeliveryStore`
+]]>
+  </codemap>
+</m-core-api>

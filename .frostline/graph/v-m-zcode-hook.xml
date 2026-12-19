@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/m-zcode-hook.xml -->
-<V-M-ZCODE-HOOK>
-  <Command>deno test --allow-all tests/integrations/zcode/m-zcode-hook.test.ts</Command>
+<v-m-zcode-hook>
+  <command>deno test --allow-all tests/integrations/zcode/m-zcode-hook.test.ts</command>
 
-  <TestFiles>
-    <File>tests/integrations/zcode/m-zcode-hook.test.ts</File>
-  </TestFiles>
+  <test-files>
+    <file>tests/integrations/zcode/m-zcode-hook.test.ts</file>
+  </test-files>
 
-  <Scenarios>
-    <SCN-001 target="M-ZCODE-HOOK.REQ-001">exact native `Read` `file_path` and shared-classifier `Bash` reads become Core observations; relative `file_path` is skipped without guessing.</SCN-001>
-    <SCN-002 target="M-ZCODE-HOOK.REQ-002">delivery notices are prefixed onto the injected `additionalContext`.</SCN-002>
-    <SCN-003 target="M-ZCODE-HOOK.REQ-003">SessionStart sources map to Core resets and preserve; SessionStart stays lifecycle-only.</SCN-003>
-    <SCN-004 target="M-ZCODE-HOOK.REQ-004">unsupported tools and events fail closed with a diagnostic and preserve no stdout output.</SCN-004>
-  </Scenarios>
-</V-M-ZCODE-HOOK>
+  <scenarios>
+    <native-read target="m-zcode-hook.read-observations">exact native `Read` `file_path` and shared-classifier `Bash` reads become Core observations; relative `file_path` is skipped without guessing.</native-read>
+    <notice-prefix target="m-zcode-hook.delivery-notices">delivery notices are prefixed onto the injected `additionalContext`.</notice-prefix>
+    <session-sources target="m-zcode-hook.session-reset">SessionStart sources map to Core resets and preserve; SessionStart stays lifecycle-only.</session-sources>
+    <ignored-events target="m-zcode-hook.operational-failures">unsupported tools and events fail closed with a diagnostic and preserve no stdout output.</ignored-events>
+  </scenarios>
+</v-m-zcode-hook>

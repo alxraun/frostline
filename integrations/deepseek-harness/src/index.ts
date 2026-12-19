@@ -185,7 +185,7 @@ export function applyWithRunner(
       files = observedFiles(config, exec, result, downstream);
     } catch (error) {
       // Explicit operational diagnostic; the original tool result is never
-      // replaced or rejected (SS-DEEPSEEK-HARNESS.REQ-005).
+      // replaced or rejected (ss-deepseek-harness.observation-failure).
       return withContexts(downstream, [errorNotice(error, "read")]);
     }
     if (files.length === 0) return downstream;
@@ -239,7 +239,7 @@ function observedFiles(
  * The reliable cwd of the classified command itself: an absolute `workdir`
  * argument wins over the session cwd. Never substituted silently — when
  * neither is absolute, relative classified paths stay unresolved and are
- * safely skipped downstream (M-READ-CLASSIFIER.REQ-002).
+ * safely skipped downstream (m-read-classifier.path-spelling).
  */
 export function reliableCommandCwd(exec: ToolExecution): string | undefined {
   if (
@@ -357,7 +357,7 @@ export function observedReadPath(
 }
 
 /**
- * Secondary observation tier (`S-INTEGRATION.PRIN-002`): a successful,
+ * Secondary observation tier (`s-integration.native-read-priority`): a successful,
  * accepted unmodified `bash` result contributes its command for deterministic
  * read classification; ambiguous commands classify to nothing downstream.
  */

@@ -1,44 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- parents: @.frostline/graph/ss-runtime.xml -->
-<M-DISCOVERY>
-  <Purpose>
+<m-discovery>
+  <purpose>
     Traverse ancestors directly from concrete files and perform one bounded full-graph scan from a fixed region.
-  </Purpose>
+  </purpose>
 
-  <Scope>
-    <SCP-IN-001>Ancestor-only traversal: anchor -> declaration -> resolved literal parents -> repeat.</SCP-IN-001>
-    <SCP-IN-002>Full downward scan of the directory tree rooted at `graphBoundary(anchor)`.</SCP-IN-002>
-    <SCP-IN-003>Disposable declaration cache as acceleration for repeated full scans.</SCP-IN-003>
-    <SCP-OUT-001>Full scan of directories around external ancestors.</SCP-OUT-001>
-    <SCP-OUT-002>Authoritative manifest, registry, watcher, daemon, persistent index.</SCP-OUT-002>
-  </Scope>
+  <scope>
+    <include>
+      <ancestor-traversal>Ancestor-only traversal: anchor -> declaration -> resolved literal parents -> repeat.</ancestor-traversal>
+      <bounded-scan>Full downward scan of the directory tree rooted at `graphBoundary(anchor)`.</bounded-scan>
+      <declaration-cache>Disposable declaration cache as acceleration for repeated full scans.</declaration-cache>
+    </include>
+    <exclude>
+      <external-scans>Full scan of directories around external ancestors.</external-scans>
+      <authoritative-manifest>Authoritative manifest, registry, watcher, daemon, persistent index.</authoritative-manifest>
+    </exclude>
+  </scope>
 
-  <Requirements>
-    <REQ-001>`ancestors` never calls `ProjectIndex.scan`; `graph` scans exactly one inferred/explicit boundary tree fixed before the scan begins.</REQ-001>
-    <REQ-002>External ancestors (resolved parents outside the region) are inspected directly and recursively for their own `parents`; their surrounding directories are never full-scanned.</REQ-002>
-    <REQ-003>The full scan skips `.git`, generated dependency/build/cache directories, and FLI derived cache paths.</REQ-003>
-    <REQ-004>A scanned file is not automatically a graph node; participation is a valid declaration holder or a resolved parent target.</REQ-004>
-    <REQ-005>A cached declaration source is reused only while its filesystem fingerprint is unchanged and the cached read succeeded; new/changed/previously unreadable files are read fresh.</REQ-005>
-    <REQ-006>Traversal, metadata, or read failure produces an explicit diagnostic; failure cannot prove absence.</REQ-006>
-    <REQ-007>Cache load/corruption/persist/lock failure cannot change graph truth; Core derived-state concurrency failure fails open.</REQ-007>
-    <REQ-008>Filesystem traversal is canonical; no ripgrep dependency is part of Core correctness.</REQ-008>
-  </Requirements>
+  <requirements>
+    <scan-boundary>`ancestors` never calls `ProjectIndex.scan`; `graph` scans exactly one inferred/explicit boundary tree fixed before the scan begins.</scan-boundary>
+    <external-ancestry>External ancestors (resolved parents outside the region) are inspected directly and recursively for their own `parents`; their surrounding directories are never full-scanned.</external-ancestry>
+    <scan-exclusions>The full scan skips `.git`, generated dependency/build/cache directories, and FLI derived cache paths.</scan-exclusions>
+    <participation>A scanned file is not automatically a graph node; participation is a valid declaration holder or a resolved parent target.</participation>
+    <cache-fingerprint>A cached declaration source is reused only while its filesystem fingerprint is unchanged and the cached read succeeded; new/changed/previously unreadable files are read fresh.</cache-fingerprint>
+    <filesystem-errors>Traversal, metadata, or read failure produces an explicit diagnostic; failure cannot prove absence.</filesystem-errors>
+    <cache-failure>Cache load/corruption/persist/lock failure cannot change graph truth; Core derived-state concurrency failure fails open.</cache-failure>
+    <canonical-order>Filesystem traversal is canonical; no ripgrep dependency is part of Core correctness.</canonical-order>
+  </requirements>
 
-  <Contract>
-    <Inputs>
-      <IN-001>Ancestor anchor: existing regular file path.</IN-001>
-      <IN-002>Graph anchor: existing file or directory path.</IN-002>
-    </Inputs>
-    <Outputs>
-      <OUT-001>`AncestryGraph` edges from direct reads.</OUT-001>
-      <OUT-002>Scan seeds for `ProjectIndex.participationGraph`.</OUT-002>
-    </Outputs>
-    <SideEffects>
-      <EFF-001>Reads and persists disposable `ProjectCache` under `defaultCacheDirectory`.</EFF-001>
-    </SideEffects>
-  </Contract>
+  <contract>
+    <inputs>
+      <ancestor-anchor>Ancestor anchor: existing regular file path.</ancestor-anchor>
+      <graph-anchor>Graph anchor: existing file or directory path.</graph-anchor>
+    </inputs>
+    <outputs>
+      <parent-edges>`AncestryGraph` edges from direct reads.</parent-edges>
+      <scan-seeds>Scan seeds for `ProjectIndex.participationGraph`.</scan-seeds>
+    </outputs>
+    <side-effects>
+      <cache-storage>Reads and persists disposable `ProjectCache` under `defaultCacheDirectory`.</cache-storage>
+    </side-effects>
+  </contract>
 
-  <Codemap>
+  <codemap>
 <![CDATA[
 * `discoverAncestors` -> `ProjectIndex` -> `readLeadingArea` + `parse` + `compileSelector` -> `AncestryGraph.addEdge`
 * `ProjectIndex.scan` -> `visitDirectory` + `fingerprintOf` -> `FileFingerprint`
@@ -48,5 +52,5 @@
 * `CoreState` -> `ProjectCache` via `withStateLock` -> `loadState` + `persistState`
 * `exists` + `errorText` -> `ProjectIndex`
 ]]>
-  </Codemap>
-</M-DISCOVERY>
+  </codemap>
+</m-discovery>

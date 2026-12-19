@@ -111,11 +111,12 @@ Deno.test("canonical knowledge nodes form a parseable resolvable acyclic graph",
   const documents: string[] = [];
   for (const entry of fs.readdirSync(root, { recursive: true })) {
     const value = `${root}${entry}`;
-    if (fs.statSync(value).isFile() && value.endsWith(".md")) {
+    if (fs.statSync(value).isFile() && value.endsWith(".xml")) {
       documents.push(value);
     }
   }
   documents.sort();
+  assertEquals(documents.length > 0, true);
   const output = new Engine(tempDirectory("fli-cache-")).process(documents);
   assertEquals(output.diagnostics, []);
   assertEquals(output.documents, []);

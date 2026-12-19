@@ -1,47 +1,47 @@
 ---
 name: frostline-verification
-description: Specification for the Frostline (FLI) verification plane - V-* node schema in .frostline/graph/, Scenarios with target FQIDs, verification hierarchy, and test-file parents markup. Requires frostline-graph. Load when creating or modifying V-* nodes or tests linked to them.
+description: Specification for the Frostline (FLI) verification plane - v-* node schema in .frostline/graph/, scenarios with target FQIDs, verification hierarchy, and test-file parents markup. Requires frostline-graph. Load when creating or modifying v-* nodes or tests linked to them.
 ---
 
 # Frostline (FLI) Verification Plane Specification
 
-Verification nodes (`<V-*>`) mirror architectural nodes to specify mechanical correctness proofs. They live in `.frostline/graph/` side by side with architectural nodes, not in a separate directory.
+Verification nodes (`<v-*>`) mirror architectural nodes to specify mechanical correctness proofs. They live in `.frostline/graph/` side by side with architectural nodes, not in a separate directory.
 
 ## 1. Verification Hierarchy
 
-- `<V-M-*>` verifies `<M-*>`
-- `<V-SS-*>` verifies `<SS-*>`
-- `<V-S-*>` verifies `<S-*>`
-- `<V-P-*>` verifies `<P-*>`
+- `<v-m-*>` verifies `<m-*>`
+- `<v-ss-*>` verifies `<ss-*>`
+- `<v-s-*>` verifies `<s-*>`
+- `<v-p-*>` verifies `<p-*>`
 
 ## 2. Verification Rules & Node Template
 
-- Every scenario `<SCN-NNN>` must have a mandatory `target` attribute containing an exact statement FQID (`target="NODE-ID.STATEMENT-ID"`).
+- Every scenario `<scenario-name>` must have a mandatory `target` attribute containing an exact statement FQID (`target="node-id.statement-id"`).
 - One scenario proves the happy path of its target statement. Multiple scenarios per target are recommended: one proposition is proven complete only when its boundary cases fail loudly too (see section 4).
 - Verification nodes parent strictly one target architectural node, never another verification node.
-- Field set is fixed: `<Command>`, `<TestFiles>`, `<Scenarios>` (see the tier matrix in `frostline-graph`).
+- Field set is fixed: `<command>`, `<test-files>`, `<scenarios>` (see the tier matrix in `frostline-graph`).
 
 ```xml
 <!-- parents: @.frostline/graph/m-dsh-plugin.xml -->
-<V-M-DSH-PLUGIN>
-  <Command>deno test --allow-all tests/integrations/deepseek-harness/m-dsh-plugin.test.ts</Command>
+<v-m-dsh-plugin>
+  <command>deno test --allow-all tests/integrations/deepseek-harness/m-dsh-plugin.test.ts</command>
 
-  <TestFiles>
-    <File>tests/integrations/deepseek-harness/m-dsh-plugin.test.ts</File>
-  </TestFiles>
+  <test-files>
+    <file>tests/integrations/deepseek-harness/m-dsh-plugin.test.ts</file>
+  </test-files>
 
-  <Scenarios>
-    <SCN-001 target="M-DSH-PLUGIN.REQ-001">
+  <scenarios>
+    <accepted-native-reads target="m-dsh-plugin.accepted-observations">
       Only accepted unmodified native `read` results with canonical `value.path` become observations.
-    </SCN-001>
-    <SCN-002 target="M-DSH-PLUGIN.REQ-001">
+    </accepted-native-reads>
+    <rejected-reads target="m-dsh-plugin.accepted-observations">
       Blocked or replaced reads, and ambiguous bash commands, produce no observation and no guessing.
-    </SCN-002>
-    <SCN-003 target="M-DSH-PLUGIN.REQ-004">
+    </rejected-reads>
+    <silent-delivery target="m-dsh-plugin.context-delivery">
       Empty or already-delivered context emits no repetitive success status.
-    </SCN-003>
-  </Scenarios>
-</V-M-DSH-PLUGIN>
+    </silent-delivery>
+  </scenarios>
+</v-m-dsh-plugin>
 ```
 
 ## 3. Test File Naming
@@ -53,7 +53,7 @@ Base test file name duplicates the verification node name:
 .frostline/graph/v-m-codex-hook.xml       <->  tests/integrations/codex/m-codex-hook.test.ts
 ```
 
-One V-* may split into several files; each keeps the node name as prefix, suffixed by any distinguishing principle (concern, feature, group — project's choice):
+One v-* may split into several files; each keeps the node name as prefix, suffixed by any distinguishing principle (concern, feature, group — project's choice):
 
 ```text
 tests/core/m-syntax.prelude.test.ts
@@ -61,7 +61,7 @@ tests/core/m-graph.cycle.test.ts
 tests/integrations/deepseek-harness/m-dsh-plugin.install.test.ts
 ```
 
-All files of one V-* node declare the same node as parent.
+All files of one v-* node declare the same node as parent.
 
 ## 4. Scenario Discovery Heuristics
 
