@@ -32,8 +32,6 @@ Every graph node is an individual XML file; the root tag matches the node's uniq
 | Subsystem | `<ss-*>` | Functional cluster of modules or pipeline |
 | Module | `<m-*>` | Concrete implementation component and its public interface |
 
-The verification plane (`<v-*>`) is specified by the project-local `frostline-verification` skill (`.agents/skills/`); verification nodes live in `.frostline/graph/` side by side with architectural nodes.
-
 ### 2.2. Topology & Hierarchy Normatives
 
 - **Project Boundary Definition:** One `<p-*>` node corresponds to exactly one independently deliverable or releasable unit (e.g., an application, package, or tool with its own versioning, metadata, or lifecycle). A Git repository is not inherently a project.
@@ -65,8 +63,7 @@ parents: @<path>[, @<path>]
 | File Role                             | Target Parent Node                                 |
 | ------------------------------------- | -------------------------------------------------- |
 | Implementation Source (`src/`)        | `<m-*>` (Implementation Module)                    |
-| Test Suites (`tests/`)                | `<v-*>` (Verification Node)                        |
-| Verification Node (`.frostline/graph/`) | Verified Target Node (`m-*`, `ss-*`, `s-*`, `p-*`) |
+| Test Suites (`tests/`)                | Superior architectural node it verifies (`m-*`, `ss-*`, `s-*`, `p-*`) |
 | Architectural Node (`.frostline/graph/...`) | Superior Graph Node (`M -> SS/S/P`, `SS -> S/P`, `S -> P`) |
 
 ---
