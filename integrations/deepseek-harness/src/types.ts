@@ -106,10 +106,11 @@ export interface DshContext {
     ) => Promise<PostToolDecision>,
   ): unknown;
   on(
-    event: "agent/session-start",
+    event: "agent/created",
     listener: (payload: {
       agent: DshAgent;
       source: SessionStartSource;
+      signal?: AbortSignal;
     }) => void,
   ): unknown;
   on(

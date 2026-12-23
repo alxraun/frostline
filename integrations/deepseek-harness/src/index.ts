@@ -23,7 +23,7 @@ import type {
 
 export const name = "frostline";
 export const inject = ["tools", "skills", "sessions", "agents"];
-export const testedDeepSeekHarnessVersion = "0.2.2-rc.5";
+export const testedDeepSeekHarnessVersion = "0.3.0-rc.4";
 
 const CONTEXT_ID = "__main__";
 // Only the canonical exported skill ships in the bundle; project-local skills
@@ -135,7 +135,7 @@ export function applyWithRunner(
   );
   const uxMode = createUxMode();
 
-  ctx.on("agent/session-start", ({ agent, source }) => {
+  ctx.on("agent/created", ({ agent, source }) => {
     const notices: UserMessage[] = [];
     try {
       notices.push(...uxMode.takeConfigNotice());

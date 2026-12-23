@@ -5,7 +5,7 @@
 Frostline adapter for DeepSeek Harness: a thin plugin that observes file reads,
 asks the bundled Core for ancestor context, and injects it into the session.
 
-Tested against dsh `0.2.2-rc.5` — only explicitly tested revisions are
+Tested against dsh `0.3.0-rc.4` — only explicitly tested revisions are
 declared supported.
 
 ## Observation
@@ -23,7 +23,7 @@ skipped, never guessed. Notices use the v4 source `{ kind: "fli", form:
 ## Lifecycle
 
 ```
-agent/session-start            ──> reset session
+agent/created                  ──> reset session
 session clear / compaction end ──> reset context
 resume                         ──> preserved
 ```

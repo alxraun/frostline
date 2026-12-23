@@ -6,7 +6,7 @@
   </purpose>
 
   <statements>
-    <extension-points>DSH typed extension points: tools/post-execute, agent/session-start, session/event, ctx.skills.</extension-points>
+    <extension-points>DSH typed extension points: tools/post-execute, agent/created, session/event, ctx.skills.</extension-points>
     <core-semantics>The plugin excludes graph, knowledge schema, Resolution, root detection, cache, and ontology implementation.</core-semantics>
     <accepted-observations>`observedReadPath` extracts the canonical path only from accepted, unmodified native `read` results; `observedBashCommand` plus `bashReadFiles` classify accepted, unmodified `bash` results through the bundled `fli-classify-reads` shared classifier, resolving relative paths only against a reliable absolute command cwd: an absolute bash `workdir` argument takes precedence over the session cwd, and with neither, relative classified paths are safely skipped.</accepted-observations>
     <bundled-runner>The core runner invokes bundled `fli ancestors` and returns context, diagnostics/state warnings, and injection status; a classifier failure is an explicit operational diagnostic and never replaces or rejects the original tool result.</bundled-runner>
@@ -23,7 +23,7 @@
 <![CDATA[
 * `apply` -> `assertHarnessSurface` -> `applyWithRunner` -> `registerBundledSkills` -> `DshContext.skills.register` -> `parseSkillDocument`
 * `applyWithRunner` -> `DshContext.on("tools/post-execute")` -> `observedReadPath` | `observedBashCommand` -> `observedFiles` -> `bashReadFiles` -> `CoreRunner.ancestors` -> `parseAncestorsOutput` -> `outputNotices` -> `withContexts`
-* `applyWithRunner` -> `DshContext.on("agent/session-start")` -> `createUxMode` + `CoreRunner.resetSession` -> `parseResetOutput`
+* `applyWithRunner` -> `DshContext.on("agent/created")` -> `createUxMode` + `CoreRunner.resetSession` -> `parseResetOutput`
 * `applyWithRunner` -> `DshContext.on("session/event")` -> `CoreRunner.resetContext`
 * `resolveDiagnosticsMode` -> `process.env.FLI_DIAGNOSTICS` -> `DiagnosticsMode` == `default` | `strict`
 * `outputNotices` -> `isOperationalDiagnostic` + `renderDiagnostics` + `warningsToNotices` + `errorNotice` + `boundSummary` -> `createNotice` -> `UserMessage`

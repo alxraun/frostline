@@ -27,7 +27,7 @@
 <![CDATA[
 * `apply` -> `assertHarnessSurface` -> `applyWithRunner` -> `createCoreRunner`
 * `applyWithRunner` -> `DshContext.skills.register` -> `parseSkillDocument` -> `SkillRegistration`
-* `applyWithRunner` -> `DshContext.on("agent/session-start")` -> `createUxMode` + `CoreRunner.resetSession`
+* `applyWithRunner` -> `DshContext.on("agent/created")` -> `createUxMode` + `CoreRunner.resetSession`
 * `applyWithRunner` -> `DshContext.on("session/event")` -> `CoreRunner.resetContext`
 * `applyWithRunner` -> `DshContext.on("tools/post-execute")` -> `observedReadPath` | `observedBashCommand` -> `bashReadFiles` -> `CoreRunner.ancestors` -> `outputNotices` -> `withContexts`
 * `resolveDiagnosticsMode` -> `process.env.FLI_DIAGNOSTICS` -> `DiagnosticsMode` == `default` | `strict`

@@ -566,7 +566,7 @@ ${payload}
       },
       on(event: string, listener: unknown) {
         if (event === "tools/post-execute") post = listener as PostListener;
-        else if (event === "agent/session-start") {
+        else if (event === "agent/created") {
           start = listener as StartListener;
         } else if (event === "session/event") {
           sessionEvent = listener as SessionEventListener;
@@ -969,7 +969,7 @@ ${payload}
     assertEquals(manifest.dsh?.bundle?.patch, "./cordis.patch.yml");
     assertEquals(
       manifest.frostline?.deepSeekHarness?.testedVersion,
-      "0.2.2-rc.5",
+      "0.3.0-rc.4",
     );
 
     const patch = fs.readFileSync(
